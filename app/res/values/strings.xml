@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">أثر | Athar</string>
+    <string name="p_fajr">الفجر</string>
+    <string name="p_sunrise">الشروق</string>
+    <string name="p_dhuhr">الظهر</string>
+    <string name="p_jumua">الجمعة</string>
+    <string name="p_asr">العصر</string>
+    <string name="p_duha">الضحى</string>
+    <string name="p_witr">الوتر</string>
+    <string name="p_qiyam">القيام</string>
+    <string name="p_maghrib">المغرب</string>
+    <string name="p_isha">العشاء</string>
+    <string name="w_next_label">بقى على</string>
+    <string name="widget_desc">مواقيت الصلاة والعداد التنازلي للصلاة القادمة</string>
+</resources>

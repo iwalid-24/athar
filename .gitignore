@@ -1,0 +1,23 @@
+# build output
+build/
+*.apk
+*.aab
+*.idsig
+
+# signing material - never commit a keystore or its password
+keystore/
+*.jks
+*.keystore
+*.p12
+*.pem
+*.pepk
+signing.properties
+local.properties
+.env
+
+# editor / OS noise
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/

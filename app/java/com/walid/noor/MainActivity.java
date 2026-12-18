@@ -1,0 +1,648 @@
+package com.walid.noor;
+
+import android.Manifest;
+import android.annotation.SuppressLint;
+import android.app.Activity;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.res.AssetFileDescriptor;
+import android.graphics.Color;
+import android.media.AudioAttributes;
+import android.media.MediaPlayer;
+import android.net.Uri;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.SystemClock;
+import android.os.Vibrator;
+import android.util.Base64;
+import android.view.View;
+import android.view.Window;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.webkit.GeolocationPermissions;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Toast;
+
+import java.io.File;
+import java.io.FileOutputStream;
+
+public class MainActivity extends Activity {
+
+    private static final String DARK_BG = "#000000";
+    private static final String LIGHT_BG = "#FBF8F1";
+    private static final String CHANNEL_ID = "athar";
+    private static final int REQ_LOCATION = 11;
+    private static final int REQ_NOTIFY = 12;
+
+    private WebView web;
+    private boolean readerFullscreen;
+    private MediaPlayer adhan;
+    private GeolocationPermissions.Callback geoCallback;
+    private String geoOrigin;
+
+    /* v3.12.6: qibla. The heading comes from the device's own sensors: the
+       rotation vector when the phone has one, otherwise accelerometer +
+       magnetometer. Values are pushed to the page through window.__qibla. */
+    private SensorManager sensors;
+    private Sensor sensorRot, sensorAcc, sensorMag;
+    private final float[] rotM = new float[9];
+    private final float[] grav = new float[3];
+    private final float[] geo = new float[3];
+    private boolean haveGrav, haveGeo;
+    private int rotAcc = -1;
+    private int magAcc = -1;
+    private boolean qiblaWanted, qiblaListening;
+    private long qiblaLastPush;
+    private float qiblaSmooth = -1f;
+    private String qiblaSrc = "";
+
+    @SuppressLint("SetJavaScriptEnabled")
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        getWindow().setBackgroundDrawableResource(R.color.app_bg_dark);
+        applySystemBars(true);
+
+        web = new WebView(this);
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setAllowFileAccess(true);
+        s.setAllowFileAccessFromFileURLs(true);
+        s.setAllowUniversalAccessFromFileURLs(true);
+        s.setGeolocationEnabled(true);
+        s.setSupportZoom(false);
+        s.setBuiltInZoomControls(false);
+        s.setTextZoom(100);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        s.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        web.setBackgroundColor(Color.parseColor(DARK_BG));
+        web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        web.setVerticalScrollBarEnabled(false);
+        web.setHorizontalScrollBarEnabled(false);
+        // v3.12.3: no web-page long-press. Swallowing the long click stops the
+        // selection action mode; copying still happens through the app's buttons.
+        web.setLongClickable(false);
+        web.setHapticFeedbackEnabled(false);
+        web.setOnLongClickListener(new View.OnLongClickListener() {
+            @Override
+            public boolean onLongClick(View v) {
+                return true;
+            }
+        });
+
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, String url) {
+                return openExternally(Uri.parse(url));
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest request) {
+                return openExternally(request.getUrl());
+            }
+        });
+
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
+                if (hasPermission(Manifest.permission.ACCESS_COARSE_LOCATION)) {
+                    callback.invoke(origin, true, false);
+                } else {
+                    geoCallback = callback;
+                    geoOrigin = origin;
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                        requestPermissions(new String[]{
+                                Manifest.permission.ACCESS_COARSE_LOCATION,
+                                Manifest.permission.ACCESS_FINE_LOCATION}, REQ_LOCATION);
+                    } else {
+                        callback.invoke(origin, true, false);
+                    }
+                }
+            }
+        });
+
+        web.addJavascriptInterface(new Bridge(), "Native");
+        setContentView(web);
+        web.loadUrl("file:///android_asset/index.html");
+    }
+
+    private boolean hasPermission(String perm) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return true;
+        return checkSelfPermission(perm) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode == REQ_LOCATION && geoCallback != null) {
+            boolean granted = results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
+            geoCallback.invoke(geoOrigin, granted, false);
+            geoCallback = null;
+            geoOrigin = null;
+        }
+    }
+
+    private boolean openExternally(Uri uri) {
+        String scheme = uri.getScheme();
+        if (scheme == null) return false;
+        if (scheme.equals("file")) return false;
+        if (scheme.equals("http") || scheme.equals("https") || scheme.equals("mailto")
+                || scheme.equals("tel") || scheme.equals("whatsapp")) {
+            try {
+                Intent i = new Intent(Intent.ACTION_VIEW, uri);
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(i);
+            } catch (Exception ignored) {
+            }
+            return true;
+        }
+        return true;
+    }
+
+    private void applySystemBars(final boolean dark) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                Window w = getWindow();
+                int color = Color.parseColor(dark ? DARK_BG : LIGHT_BG);
+                w.setStatusBarColor(color);
+                w.setNavigationBarColor(color);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    View decor = w.getDecorView();
+                    int flags = decor.getSystemUiVisibility();
+                    if (dark) {
+                        flags &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                    } else {
+                        flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                    }
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        if (dark) {
+                            flags &= ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                        } else {
+                            flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                        }
+                    }
+                    decor.setSystemUiVisibility(flags);
+                }
+                if (web != null) web.setBackgroundColor(color);
+                w.setBackgroundDrawableResource(dark ? R.color.app_bg_dark : R.color.app_bg_light);
+            }
+        });
+    }
+
+    private void applyReaderFullscreen() {
+        Window window = getWindow();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            WindowInsetsController controller = window.getInsetsController();
+            if (controller != null) {
+                controller.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                if (readerFullscreen) controller.hide(WindowInsets.Type.systemBars());
+                else controller.show(WindowInsets.Type.systemBars());
+                return;
+            }
+        }
+        View decor = window.getDecorView();
+        int mask = View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY;
+        int current = decor.getSystemUiVisibility();
+        decor.setSystemUiVisibility(readerFullscreen ? current | mask : current & ~mask);
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus && readerFullscreen) applyReaderFullscreen();
+    }
+
+    /* ---------------------------------------------------------- v3.12.6 qibla */
+
+    private void lowPass(float[] in, float[] out) {
+        for (int i = 0; i < 3 && i < in.length; i++) out[i] = out[i] + 0.20f * (in[i] - out[i]);
+    }
+
+    private final SensorEventListener qiblaListener = new SensorEventListener() {
+        @Override
+        public void onSensorChanged(SensorEvent e) {
+            if (!qiblaListening) return;
+            int type = e.sensor.getType();
+            if (type == Sensor.TYPE_ROTATION_VECTOR) {
+                try {
+                    SensorManager.getRotationMatrixFromVector(rotM, e.values);
+                } catch (Exception ex) {
+                    return;
+                }
+            } else if (type == Sensor.TYPE_ACCELEROMETER) {
+                lowPass(e.values, grav);
+                haveGrav = true;
+                if (!haveGeo) return;
+                if (!SensorManager.getRotationMatrix(rotM, null, grav, geo)) return;
+            } else if (type == Sensor.TYPE_MAGNETIC_FIELD) {
+                lowPass(e.values, geo);
+                haveGeo = true;
+                if (!haveGrav) return;
+                if (!SensorManager.getRotationMatrix(rotM, null, grav, geo)) return;
+            } else {
+                return;
+            }
+            pushQibla();
+        }
+
+        @Override
+        public void onAccuracyChanged(Sensor sensor, int accuracy) {
+            // accuracy is per sensor; the compass is only as good as the magnetometer
+            if (sensor.getType() == Sensor.TYPE_ROTATION_VECTOR) rotAcc = accuracy;
+            else if (sensor.getType() == Sensor.TYPE_MAGNETIC_FIELD) magAcc = accuracy;
+        }
+    };
+
+    private void pushQibla() {
+        // Heading of the phone's top edge when it lies flat, and of the axis
+        // pointing away from the screen when it is held up; blended by pitch so
+        // the needle stays meaningful in both grips.
+        double azTop = Math.atan2(rotM[1], rotM[4]);
+        double azBack = Math.atan2(-rotM[2], -rotM[5]);
+        double pitch = Math.asin(Math.max(-1.0, Math.min(1.0, -rotM[7])));
+        double w = Math.max(0.0, Math.min(1.0, -pitch / (Math.PI / 4.0)));
+        double vx = (1 - w) * Math.sin(azTop) + w * Math.sin(azBack);
+        double vy = (1 - w) * Math.cos(azTop) + w * Math.cos(azBack);
+        float h = (float) Math.toDegrees(Math.atan2(vx, vy));
+        if (h < 0) h += 360f;
+        if (qiblaSmooth < 0) {
+            qiblaSmooth = h;
+        } else {
+            float d = h - qiblaSmooth;
+            while (d > 180f) d -= 360f;
+            while (d < -180f) d += 360f;
+            qiblaSmooth += d * 0.18f;
+            if (qiblaSmooth < 0) qiblaSmooth += 360f;
+            if (qiblaSmooth >= 360f) qiblaSmooth -= 360f;
+        }
+        long now = SystemClock.elapsedRealtime();
+        if (now - qiblaLastPush < 70L) return;
+        qiblaLastPush = now;
+        String js = "window.__qibla&&window.__qibla({ok:1,has:true,h:"
+                + (Math.round(qiblaSmooth * 10f) / 10f)
+                + ",acc:" + ("rotation_vector".equals(qiblaSrc) ? rotAcc : magAcc)
+                + ",src:\"" + qiblaSrc + "\"});";
+        if (web != null) web.evaluateJavascript(js, null);
+    }
+
+    private void pushQiblaUnavailable(final String reason) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (web != null) web.evaluateJavascript(
+                        "window.__qibla&&window.__qibla({ok:0,has:false,reason:\"" + reason + "\"});", null);
+            }
+        });
+    }
+
+    private void startQiblaSensors() {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                qiblaWanted = true;
+                if (qiblaListening) return;
+                if (sensors == null) sensors = (SensorManager) getSystemService(SENSOR_SERVICE);
+                if (sensors == null) {
+                    pushQiblaUnavailable("no_sensor_service");
+                    return;
+                }
+                if (sensorRot == null) sensorRot = sensors.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
+                if (sensorAcc == null) sensorAcc = sensors.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+                if (sensorMag == null) sensorMag = sensors.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD);
+                qiblaSmooth = -1f;
+                if (sensorRot != null) {
+                    qiblaSrc = "rotation_vector";
+                    qiblaListening = sensors.registerListener(qiblaListener, sensorRot,
+                            SensorManager.SENSOR_DELAY_GAME);
+                    if (qiblaListening) return;
+                }
+                if (sensorAcc == null || sensorMag == null) {
+                    qiblaListening = false;
+                    qiblaSrc = "";
+                    pushQiblaUnavailable("no_magnetometer");
+                    return;
+                }
+                qiblaSrc = "accelerometer_magnetometer";
+                haveGrav = false;
+                haveGeo = false;
+                grav[0] = grav[1] = grav[2] = 0f;
+                geo[0] = geo[1] = geo[2] = 0f;
+                boolean a = sensors.registerListener(qiblaListener, sensorAcc, SensorManager.SENSOR_DELAY_GAME);
+                boolean b = sensors.registerListener(qiblaListener, sensorMag, SensorManager.SENSOR_DELAY_GAME);
+                qiblaListening = a || b;
+                if (!qiblaListening) {
+                    qiblaSrc = "";
+                    pushQiblaUnavailable("sensor_register_failed");
+                }
+            }
+        });
+    }
+
+    private void unregisterQibla() {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (sensors != null) sensors.unregisterListener(qiblaListener);
+                qiblaListening = false;
+                qiblaSmooth = -1f;
+            }
+        });
+    }
+
+    private void stopQiblaSensors() {
+        qiblaWanted = false;
+        unregisterQibla();
+    }
+
+    private void toastNow(final String msg) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                Toast.makeText(MainActivity.this, msg, Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    public class Bridge {
+
+        @JavascriptInterface
+        public void setTheme(final boolean dark) {
+            applySystemBars(dark);
+        }
+
+        @JavascriptInterface
+        public void setReaderFullscreen(final boolean enabled) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    readerFullscreen = enabled;
+                    applyReaderFullscreen();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void vibrate(int ms) {
+            try {
+                Vibrator v = (Vibrator) getSystemService(VIBRATOR_SERVICE);
+                if (v != null && v.hasVibrator()) v.vibrate(ms);
+            } catch (Exception ignored) {
+            }
+        }
+
+        @JavascriptInterface
+        public void toast(String msg) {
+            toastNow(msg);
+        }
+
+        @JavascriptInterface
+        public void playAdhan(String key) {
+            // foreground service first: keeps playing through volume keys, pause, rotation
+            try {
+                AdhanService.start(MainActivity.this, key);
+                return;
+            } catch (Throwable ignored) {
+            }
+            playAdhanInline(key);
+        }
+
+        private void playAdhanInline(String key) {
+            stopAdhanInternal();
+            String name = "audio/adhan_" + key + ".mp3";
+            try {
+                AssetFileDescriptor afd = getAssets().openFd(name);
+                adhan = new MediaPlayer();
+                adhan.setAudioAttributes(new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_ALARM)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                        .build());
+                adhan.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
+                afd.close();
+                adhan.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
+                    @Override
+                    public void onCompletion(MediaPlayer mp) {
+                        stopAdhanInternal();
+                    }
+                });
+                adhan.prepare();
+                adhan.start();
+            } catch (Exception e) {
+                stopAdhanInternal();
+                toastNow("تعذّر تشغيل الأذان");
+            }
+        }
+
+        @JavascriptInterface
+        public void stopAdhan() {
+            try {
+                AdhanService.stop(MainActivity.this);
+            } catch (Throwable ignored) {
+            }
+            stopAdhanInternal();
+        }
+
+        @JavascriptInterface
+        public void notify(String title, String body) {
+            showNotification(title, body);
+        }
+
+        @JavascriptInterface
+        public void requestNotifications() {
+            if (Build.VERSION.SDK_INT >= 33 && !hasPermission("android.permission.POST_NOTIFICATIONS")) {
+                requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, REQ_NOTIFY);
+            }
+        }
+
+        @JavascriptInterface
+        public void startQibla() {
+            startQiblaSensors();
+        }
+
+        @JavascriptInterface
+        public void stopQibla() {
+            stopQiblaSensors();
+        }
+
+        @JavascriptInterface
+        public void saveWidgetConfig(String json) {
+            try {
+                org.json.JSONObject o = new org.json.JSONObject(json);
+                android.content.SharedPreferences sp =
+                        getSharedPreferences(PrayerWidget.PREFS, Context.MODE_PRIVATE);
+                android.content.SharedPreferences.Editor e = sp.edit();
+                e.putString("city", o.optString("city", "الإسكندرية"));
+                e.putString("lat", String.valueOf(o.optDouble("lat", 31.2001)));
+                e.putString("lng", String.valueOf(o.optDouble("lng", 29.9187)));
+                e.putString("tz", o.optString("tz", "Africa/Cairo"));
+                e.putString("method", o.optString("method", "egypt"));
+                e.putInt("alpha", o.optInt("alpha", 0));
+                e.putBoolean("hanafi", o.optBoolean("hanafi", false));
+                e.putString("hijri", o.optString("hijri", ""));
+                e.putString("clock", o.optString("clock", "12"));
+                e.putString("digits", o.optString("digits", "ar"));
+                e.putString("widgetDigits", o.optString("widgetDigits", "ar"));
+                e.putString("lang", o.optString("lang", "ar"));
+                e.apply();
+                PrayerWidget.updateAll(MainActivity.this);
+            } catch (Exception ignored) {
+            }
+        }
+
+        @JavascriptInterface
+        public boolean copyText(String text) {
+            try {
+                ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                if (cm == null) return false;
+                cm.setPrimaryClip(ClipData.newPlainText("Athar", text));
+                return true;
+            } catch (Exception ignored) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public void shareImage(String dataUrl, String filename) {
+            try {
+                String b64 = dataUrl;
+                int comma = b64.indexOf(',');
+                if (comma > 0) b64 = b64.substring(comma + 1);
+                byte[] data = Base64.decode(b64, Base64.DEFAULT);
+                File dir = new File(getCacheDir(), "share");
+                if (!dir.exists() && !dir.mkdirs()) throw new Exception("no dir");
+                File f = new File(dir, filename == null ? "athar-ayah.png" : filename);
+                FileOutputStream out = new FileOutputStream(f);
+                out.write(data);
+                out.close();
+                Uri uri = Uri.parse("content://" + ShareProvider.AUTHORITY + "/" + f.getName());
+                Intent send = new Intent(Intent.ACTION_SEND);
+                send.setType("image/png");
+                send.putExtra(Intent.EXTRA_STREAM, uri);
+                send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                Intent chooser = Intent.createChooser(send, "مشاركة الآية");
+                chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(chooser);
+            } catch (Exception e) {
+                toastNow("تعذّر إنشاء الصورة");
+            }
+        }
+    }
+
+    private void stopAdhanInternal() {
+        if (adhan != null) {
+            try {
+                if (adhan.isPlaying()) adhan.stop();
+            } catch (Exception ignored) {
+            }
+            try {
+                adhan.release();
+            } catch (Exception ignored) {
+            }
+            adhan = null;
+        }
+    }
+
+    private void showNotification(String title, String body) {
+        try {
+            NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            if (nm == null) return;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                NotificationChannel ch = new NotificationChannel(CHANNEL_ID, "Athar",
+                        NotificationManager.IMPORTANCE_DEFAULT);
+                ch.setDescription("Adhan and azkar reminders");
+                nm.createNotificationChannel(ch);
+            }
+            Intent open = new Intent(this, MainActivity.class);
+            open.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            int flags = Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
+                    ? PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+                    : PendingIntent.FLAG_UPDATE_CURRENT;
+            PendingIntent pi = PendingIntent.getActivity(this, 0, open, flags);
+            Notification.Builder b = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                    ? new Notification.Builder(this, CHANNEL_ID)
+                    : new Notification.Builder(this);
+            b.setContentTitle(title == null ? "أثر | Athar" : title)
+                    .setContentText(body == null ? "" : body)
+                    .setSmallIcon(R.mipmap.ic_launcher)
+                    .setAutoCancel(true)
+                    .setContentIntent(pi);
+            nm.notify((int) (System.currentTimeMillis() % 100000), b.build());
+        } catch (Exception e) {
+            toastNow(body == null ? "" : body);
+        }
+    }
+
+    private long fallbackBackAt = -1L;
+
+    private void confirmFallbackBack() {
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (fallbackBackAt >= 0 && now - fallbackBackAt < 2500L) {
+            fallbackBackAt = -1L;
+            finish();
+            return;
+        }
+        fallbackBackAt = now;
+        boolean arabic = "ar".equals(java.util.Locale.getDefault().getLanguage());
+        toastNow(arabic ? "اضغط رجوع مرة تانية للخروج" : "Press Back again to exit");
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (web == null) {
+            confirmFallbackBack();
+            return;
+        }
+        web.evaluateJavascript("(function(){try{return window.__back ? window.__back() : null}catch(e){return null}})()",
+                new android.webkit.ValueCallback<String>() {
+                    @Override
+                    public void onReceiveValue(String value) {
+                        if (isFinishing()) return;
+                        if ("false".equals(value)) {
+                            finish();
+                        } else if ("true".equals(value)) {
+                            fallbackBackAt = -1L;
+                        } else {
+                            confirmFallbackBack();
+                        }
+                    }
+                });
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        fallbackBackAt = -1L;
+        unregisterQibla();
+        if (web != null) web.onPause();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (web != null) web.onResume();
+        if (qiblaWanted) startQiblaSensors();
+    }
+
+    @Override
+    protected void onDestroy() {
+        stopAdhanInternal();
+        super.onDestroy();
+    }
+}
