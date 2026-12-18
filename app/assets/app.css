@@ -932,3 +932,30 @@ html[data-theme="light"] .tf-ayah{color:var(--gold)}
 .tf-credit{flex:1 1 auto;font-size:10px;color:var(--muted-2);text-align:end;line-height:1.55}
 .tf-credit b{display:block;font-weight:400}
 .mt-copy-status{z-index:80}
+/* ---------- v3.12.11: adhkar category buttons ---------- */
+.azcat-list{display:flex;flex-direction:column;gap:7px;margin-top:8px}
+.azcat{display:flex;flex-direction:row;align-items:center;gap:10px;width:100%;
+  padding:8px 11px;border-radius:14px;text-align:start;
+  background:var(--surface-2);border:1px solid var(--gold-line)}
+.azcat:active{background:var(--surface-3)}
+.azcat-ico{flex:0 0 auto;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(217,178,76,.13);color:var(--gold)}
+.azcat-ico svg{width:14px;height:14px}
+.azcat-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:start}
+.azcat-name{font-size:13px;font-weight:700;color:var(--text);line-height:1.3;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.azcat-meta{font-size:10px;color:var(--muted-2);line-height:1.25}
+.azcat-go{flex:0 0 auto;color:var(--muted-2);display:grid;place-items:center}
+.azcat-go svg{width:14px;height:14px}
+html[dir="rtl"] .azcat-go svg{transform:scaleX(-1)}
+.azcat-hint{margin:-2px 0 0}
+.azcat-bar{display:flex;align-items:center;gap:10px;margin:0 0 6px}
+.azcat-back{display:flex;align-items:center;gap:3px;color:var(--gold);font-size:12.5px;font-weight:700;flex:0 0 auto}
+.azcat-back svg{width:15px;height:15px}
+.azcat-bar-title{flex:1 1 auto;text-align:start;font-family:'Amiri',serif;font-size:16px;
+  font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  padding-inline-start:2px}
+.azsec-head{margin:14px 2px 8px;font-size:12.5px;font-weight:700;color:var(--gold);letter-spacing:.2px}
+.azsec-head:first-of-type{margin-top:6px}
+.zikr.azref{padding-bottom:12px}
+.zikr.azref .zikr-text{margin-top:4px}

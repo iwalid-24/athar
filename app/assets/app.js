@@ -17,6 +17,8 @@
       tap: 'سبّح', done: 'تم', virtue: 'الفضل', source: 'المصدر',
       translation: 'الترجمة', transliteration: 'النطق',
       progressOf: 'تم {0} من {1}', azkarDone: 'أتممت أذكار {0} — تقبّل الله',
+      azcatMorningEvening: 'أذكار الصباح والمساء', azcatItems: '{0} ذكر', azcatSections: '{0} مواضع',
+      azcatBack: 'الأذكار', azcatHint: 'اختر نوع الأذكار',
       dhikrPick: 'اختر الذكر', target: 'الهدف', reset: 'تصفير', resetDone: 'تم تصفير العداد',
       cycleDone: 'أكملت {0} مرة — تقبّل الله',
       today: 'اليوم', cycles: 'الدورات', total: 'الإجمالي', times: 'مرة',
@@ -111,6 +113,8 @@
       tap: 'Recite', done: 'Done', virtue: 'Virtue', source: 'Source',
       translation: 'Translation', transliteration: 'Transliteration',
       progressOf: '{0} of {1} done', azkarDone: 'You finished {0} azkar — may Allah accept',
+      azcatMorningEvening: 'Morning and evening azkar', azcatItems: '{0} adhkar', azcatSections: '{0} occasions',
+      azcatBack: 'Azkar', azcatHint: 'Choose a category',
       dhikrPick: 'Choose dhikr', target: 'Target', reset: 'Reset', resetDone: 'Counter reset',
       cycleDone: 'Completed {0} — may Allah accept',
       today: 'Today', cycles: 'Cycles', total: 'Total', times: 'times',
@@ -214,6 +218,7 @@
     tab: 'home',
     surah: null,
     azkarTab: 'morning',
+    azkarCat: '',
     method: settings.method || 'egypt',
     hanafi: !!settings.hanafi,
     city: settings.city || { ar: 'الإسكندرية', en: 'Alexandria', lat: 31.2001, lng: 29.9187, tz: 'Africa/Cairo' },
@@ -1620,7 +1625,82 @@
   /* ------------------------------------------------------------------ azkar */
   function azkarList() { return S.azkarTab === 'morning' ? AZKAR.morning : AZKAR.evening; }
 
+  /* v3.12.11: category menu. The extra categories are Hisn al-Muslim chapters,
+     copied verbatim from the publisher's API (see data/azkar-extra.js). */
+  var AZX = window.AZKAR_EXTRA || { cats: [] };
+
+  function azkarCatById(id) {
+    for (var i = 0; i < AZX.cats.length; i++) if (AZX.cats[i].id === id) return AZX.cats[i];
+    return null;
+  }
+
+  function azcatItems(c) {
+    var n = 0;
+    for (var i = 0; i < c.sections.length; i++) n += c.sections[i].items.length;
+    return n;
+  }
+
+  function azkarBackBar(title) {
+    return '<div class="azcat-bar">' +
+      '<button class="azcat-back" data-azback="1" aria-label="' + esc(t('azcatBack')) + '">' +
+        '<svg><use href="#i-chevron"/></svg><span>' + esc(t('azcatBack')) + '</span></button>' +
+      '<span class="azcat-bar-title">' + esc(title) + '</span>' +
+    '</div>';
+  }
+
+  function renderAzkarMenu() {
+    S.surah = null;
+    view.onscroll = null;
+    var cards = '<button class="azcat" data-azcat="morning-evening">' +
+        '<span class="azcat-ico"><svg><use href="#i-sun"/></svg></span>' +
+        '<span class="azcat-main"><span class="azcat-name">' + esc(t('azcatMorningEvening')) + '</span>' +
+          '<span class="azcat-meta">' + esc(t('azcatItems', num(AZKAR.morning.length + AZKAR.evening.length))) + '</span></span>' +
+        '<span class="azcat-go"><svg><use href="#i-chevron"/></svg></span></button>';
+    for (var i = 0; i < AZX.cats.length; i++) {
+      var c = AZX.cats[i];
+      cards += '<button class="azcat" data-azcat="' + c.id + '">' +
+        '<span class="azcat-ico"><svg><use href="#i-azkar"/></svg></span>' +
+        '<span class="azcat-main"><span class="azcat-name">' + esc(S.lang === 'ar' ? c.ar : c.en) + '</span>' +
+          '<span class="azcat-meta">' + esc(t('azcatItems', num(azcatItems(c)))) +
+          (c.sections.length > 1 ? ' · ' + esc(t('azcatSections', num(c.sections.length))) : '') + '</span></span>' +
+        '<span class="azcat-go"><svg><use href="#i-chevron"/></svg></span></button>';
+    }
+    view.innerHTML = '<div class="page">' +
+      '<div class="section-title">' + esc(t('tabAzkar')) + '</div>' +
+      '<p class="note azcat-hint">' + esc(t('azcatHint')) + '</p>' +
+      '<div class="azcat-list">' + cards + '</div>' +
+      '<p class="source-note">' + esc(t('azkarNote')) + '</p></div>';
+    view.scrollTop = 0;
+  }
+
+  function renderAzkarCat(id) {
+    var c = azkarCatById(id);
+    if (!c) return renderAzkarMenu();
+    S.surah = null;
+    view.onscroll = null;
+    var html = '<div class="page">' + azkarBackBar(S.lang === 'ar' ? c.ar : c.en);
+    for (var s = 0; s < c.sections.length; s++) {
+      var sec = c.sections[s];
+      html += '<div class="azsec-head">' + esc(S.lang === 'ar' ? sec.ar : sec.en) + '</div>';
+      for (var k = 0; k < sec.items.length; k++) {
+        var it = sec.items[k];
+        html += '<article class="zikr azref">' +
+          '<div class="zikr-head">' +
+            '<span class="zikr-tag">' + esc(S.lang === 'ar' ? sec.chapterTitle : sec.en) + ' · ' + num(k + 1) + '</span>' +
+            '<span class="repeat-chip">×' + num(it.n) + '</span>' +
+          '</div>' +
+          '<p class="zikr-text">' + esc(it.ar) + '</p>' +
+        '</article>';
+      }
+    }
+    html += '<p class="source-note">' + esc(t('azkarNote')) + '</p></div>';
+    view.innerHTML = html;
+    view.scrollTop = 0;
+  }
+
   function renderAzkar() {
+    if (!S.azkarCat) return renderAzkarMenu();
+    if (S.azkarCat !== 'morning-evening') return renderAzkarCat(S.azkarCat);
     S.surah = null;
     view.onscroll = null;
     var list = azkarList();
@@ -1629,6 +1709,7 @@
     var pct = list.length ? Math.round(doneCount / list.length * 100) : 0;
 
     var html = '<div class="page">' +
+      azkarBackBar(t('azcatMorningEvening')) +
       '<div class="segmented">' +
         '<button class="seg-item' + (S.azkarTab === 'morning' ? ' active' : '') + '" data-az="morning">' + t('morning') + '</button>' +
         '<button class="seg-item' + (S.azkarTab === 'evening' ? ' active' : '') + '" data-az="evening">' + t('evening') + '</button>' +
@@ -2361,7 +2442,7 @@
       return;
     }
     if (tab === 'adhan') { renderAdhan(); return; }
-    if (tab === 'azkar') { renderAzkar(); return; }
+    if (tab === 'azkar') { S.azkarCat = parts[1] || ''; renderAzkar(); return; }
     if (tab === 'settings') { renderSettings(); return; }
     renderSebha();
   }
@@ -2370,6 +2451,7 @@
   document.addEventListener('click', function (e) {
     var el = e.target.closest ? e.target.closest(
       '[data-surah],[data-tab],[data-az],[data-zap],[data-zmore],[data-ph],[data-tg],[data-act],' +
+      '[data-azcat],[data-azback],' +
       '[data-city],[data-method],[data-asr],[data-plan],[data-reciter],[data-play],[data-adhan-key],' +
       '[data-lang],[data-set],[data-a],[data-open-ayah],[data-del-dhikr],[data-close],[data-tfclose],#resetBtn,#resetTodayBtn,#tapArea'
     ) : null;
@@ -2526,6 +2608,14 @@
       return;
     }
     if (el.hasAttribute('data-tab')) { go('#/' + el.getAttribute('data-tab')); return; }
+    if (el.hasAttribute('data-azcat')) {
+      go('#/azkar/' + el.getAttribute('data-azcat'));
+      return;
+    }
+    if (el.hasAttribute('data-azback')) {
+      go('#/azkar');
+      return;
+    }
     if (el.hasAttribute('data-az')) {
       S.azkarTab = el.getAttribute('data-az');
       renderAzkar();
