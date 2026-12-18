@@ -13,6 +13,12 @@ var RECITERS = [
     server: 'https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r3/'
   },
   {
+    id: 'husary',
+    ar: 'محمود خليل الحصري', en: 'Mahmoud Khalil Al-Husary',
+    sub_ar: 'المصحف المرتل', sub_en: 'Murattal mushaf',
+    server: 'https://cdn.mp3quran.net/audio/mahmoud-husary/r1/'
+  },
+  {
     id: 'dosari',
     ar: 'ياسر الدوسري', en: 'Yasser Al-Dosari',
     sub_ar: 'المصحف المرتل', sub_en: 'Murattal mushaf',

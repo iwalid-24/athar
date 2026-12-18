@@ -572,8 +572,15 @@ html[dir="rtl"] .pl-skip svg{transform:scaleX(-1)}
 .pl-sub{font-size:11.5px;color:var(--muted-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pl-close{color:var(--muted-2);width:28px;height:28px;display:grid;place-items:center}
 .pl-close svg{width:15px;height:15px}
-.pl-bar{height:4px;border-radius:99px;background:var(--ring-track);margin-top:8px;overflow:hidden}
-.pl-fill{height:100%;background:linear-gradient(90deg,#A9822A,#F0D48A);width:0}
+.pl-seek{padding:12px 0 7px;margin-top:3px;touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.pl-bar{position:relative;height:4px;border-radius:99px;background:var(--ring-track);direction:ltr}
+.pl-fill{position:absolute;top:0;bottom:0;left:0;width:0;border-radius:99px;background:linear-gradient(90deg,#A9822A,#F0D48A)}
+.pl-thumb{position:absolute;top:50%;left:0;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;
+  background:#F0D48A;box-shadow:0 0 0 3px rgba(217,178,76,.16);opacity:0;transform:scale(.72);
+  transition:opacity .15s ease,transform .15s ease;pointer-events:none}
+.pl-bar.seeking .pl-thumb,.pl-seek:active .pl-thumb{opacity:1;transform:scale(1)}
+.pl-bar.seeking .pl-fill{background:linear-gradient(90deg,#C79A38,#F7E3AE)}
+.pl-bar.seeking .pl-thumb{box-shadow:0 0 0 4px rgba(217,178,76,.22)}
 .pl-times{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted-2);margin-top:3px;direction:ltr}
 
 /* sheets */
@@ -754,7 +761,7 @@ html[dir="ltr"] .rec-strip{
   display:flex;align-items:center;gap:9px;padding:8px 11px 8px 9px;border-radius:16px;
   background:linear-gradient(160deg,#211d13,#0d0c09);border:1px solid var(--gold-line);
   max-width:calc(100vw - 28px)}
-body.has-player .rec-fab{bottom:calc(152px + env(safe-area-inset-bottom))}
+body.has-player .rec-fab{bottom:calc(166px + env(safe-area-inset-bottom))}
 .rf-ico{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;
   background:rgba(217,178,76,.15);color:var(--gold)}
 .rf-ico svg{width:15px;height:15px}

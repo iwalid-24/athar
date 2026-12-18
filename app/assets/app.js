@@ -1345,6 +1345,7 @@
 
   function playSurah(id) {
     var el = ensureAudio();
+    SEEK.on = false;
     A.surah = id;
     el.src = audioUrl(id);
     el.play().then(function () { A.playing = true; syncPlayerIcons(); })
@@ -1373,6 +1374,99 @@
     return m + ':' + (r < 10 ? '0' : '') + r;
   }
 
+  /* ---------------------------------------------------------------- seeking */
+  var SEEK = { on: false, ratio: 0 };
+
+  function paintSeek(ratio, dur, curSec) {
+    var pct = Math.min(100, Math.max(0, ratio * 100));
+    var f = $('#plFill');
+    if (f) f.style.width = pct + '%';
+    var th = $('#plThumb');
+    if (th) th.style.left = pct + '%';
+    var now = $('#plNow');
+    if (now) now.textContent = num(fmtSec(curSec == null ? ratio * (dur || 0) : curSec));
+  }
+
+  function seekPoint(e) {
+    var bar = $('#plBar');
+    if (!bar) return null;
+    var x = null;
+    if (e.clientX != null) x = e.clientX;
+    else if (e.changedTouches && e.changedTouches[0]) x = e.changedTouches[0].clientX;
+    else if (e.touches && e.touches[0]) x = e.touches[0].clientX;
+    if (x == null) return null;
+    var r = bar.getBoundingClientRect();
+    if (!r.width) return null;
+    return Math.min(1, Math.max(0, (x - r.left) / r.width));
+  }
+
+  function seekStart(e) {
+    if (!audioEl || !isFinite(audioEl.duration) || !audioEl.duration) return;
+    SEEK.on = true;
+    var bar = $('#plBar');
+    if (bar) bar.classList.add('seeking');
+    var r = seekPoint(e);
+    if (r != null) { SEEK.ratio = r; paintSeek(r, audioEl.duration); }
+  }
+
+  function seekMove(e) {
+    if (!SEEK.on) return;
+    var r = seekPoint(e);
+    if (r == null) return;
+    SEEK.ratio = r;
+    paintSeek(r, audioEl.duration || 0);
+  }
+
+  function seekEnd(e) {
+    if (!SEEK.on) return;
+    SEEK.on = false;
+    var bar = $('#plBar');
+    if (bar) bar.classList.remove('seeking');
+    var r = seekPoint(e);
+    if (r != null) SEEK.ratio = r;
+    if (audioEl && isFinite(audioEl.duration) && audioEl.duration) {
+      var wasPlaying = !audioEl.paused && !audioEl.ended;
+      var t = SEEK.ratio * audioEl.duration;
+      try { audioEl.currentTime = Math.min(t, Math.max(0, audioEl.duration - 0.3)); } catch (err) {}
+      if (wasPlaying) { var pr = audioEl.play(); if (pr && pr.catch) pr.catch(function () {}); }
+    }
+    updatePlayer(true);
+  }
+
+  function initSeek() {
+    var seek = $('#plSeek');
+    if (!seek || seek.dataset.wired) return;
+    seek.dataset.wired = '1';
+    if (window.PointerEvent) {
+      seek.addEventListener('pointerdown', function (e) {
+        if (e.button && e.button !== 0) return;
+        e.preventDefault();
+        try { seek.setPointerCapture(e.pointerId); } catch (err) {}
+        seekStart(e);
+      });
+      seek.addEventListener('pointermove', function (e) {
+        if (!SEEK.on) return;
+        e.preventDefault();
+        seekMove(e);
+      });
+      seek.addEventListener('pointerup', seekEnd);
+      seek.addEventListener('pointercancel', seekEnd);
+    } else {
+      seek.addEventListener('mousedown', function (e) {
+        e.preventDefault();
+        seekStart(e);
+        function mm(ev) { seekMove(ev); }
+        function mu(ev) { document.removeEventListener('mousemove', mm); document.removeEventListener('mouseup', mu); seekEnd(ev); }
+        document.addEventListener('mousemove', mm);
+        document.addEventListener('mouseup', mu);
+      });
+      seek.addEventListener('touchstart', function (e) { seekStart(e); }, { passive: true });
+      seek.addEventListener('touchmove', function (e) { if (SEEK.on) { e.preventDefault(); seekMove(e); } }, { passive: false });
+      seek.addEventListener('touchend', function (e) { seekEnd(e); });
+      seek.addEventListener('touchcancel', function (e) { seekEnd(e); });
+    }
+  }
+
   function updatePlayer(force) {
     var p = $('#player');
     if (!p || p.hidden) return;
@@ -1381,9 +1475,8 @@
     $('#plSub').textContent = S.lang === 'ar' ? reciterObj().ar : reciterObj().en;
     var dur = audioEl ? audioEl.duration : 0;
     var cur = audioEl ? audioEl.currentTime : 0;
-    $('#plFill').style.width = (dur ? (cur / dur * 100) : 0) + '%';
-    $('#plNow').textContent = fmtSec(cur);
-    $('#plDur').textContent = dur ? fmtSec(dur) : '—';
+    if (!SEEK.on) paintSeek(dur ? (cur / dur) : 0, dur, cur);
+    $('#plDur').textContent = dur ? num(fmtSec(dur)) : '—';
     syncPlayerIcons();
   }
 
@@ -2608,6 +2701,7 @@
   applyTheme();
   applyLang();
   applyNotif();
+  initSeek();
   renderTabs();
   route();
 
