@@ -5,6 +5,7 @@
 An Arabic-first Android app for the Quran, daily azkar, tasbih and prayer times. Night-mode black (AMOLED) interface with gold accents; everything works offline except the streamed recitations.
 
 **[⬇ نزّل آخر إصدار جاهز للتثبيت](https://github.com/iwalid-24/athar/releases/latest)** — ملف APK واحد، مش محتاج تبني حاجة.
+
 **[⬇ Download the latest release](https://github.com/iwalid-24/athar/releases/latest)** — a ready-to-install APK, no build needed.
 
 ![مواقيت الصلاة](docs/home.png)
