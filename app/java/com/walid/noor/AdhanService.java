@@ -5,8 +5,10 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.ServiceInfo;
 import android.content.res.AssetFileDescriptor;
 import android.media.AudioAttributes;
@@ -34,6 +36,28 @@ public class AdhanService extends Service implements MediaPlayer.OnCompletionLis
     private MediaPlayer player;
     private AudioManager audioManager;
     private AudioFocusRequest focusRequest;
+    private BroadcastReceiver volumeReceiver;
+
+    /* v3.12.17: pressing a volume key stops the adhan, as he asked. */
+    private void watchVolume() {
+        if (volumeReceiver != null) return;
+        try {
+            volumeReceiver = new BroadcastReceiver() {
+                @Override
+                public void onReceive(Context c, Intent i) {
+                    try { stopPlayback(); stopSelf(); } catch (Throwable ignored) {}
+                }
+            };
+            registerReceiver(volumeReceiver, new IntentFilter("android.media.VOLUME_CHANGED_ACTION"));
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void unwatchVolume() {
+        if (volumeReceiver == null) return;
+        try { unregisterReceiver(volumeReceiver); } catch (Throwable ignored) {}
+        volumeReceiver = null;
+    }
 
     public static void start(Context context, String key) {
         try {
@@ -66,6 +90,7 @@ public class AdhanService extends Service implements MediaPlayer.OnCompletionLis
             return START_NOT_STICKY;
         }
         goForeground();
+        watchVolume();
         String key = intent == null ? "makkah" : intent.getStringExtra(EXTRA_KEY);
         play(key);
         return START_NOT_STICKY;
@@ -219,6 +244,7 @@ public class AdhanService extends Service implements MediaPlayer.OnCompletionLis
 
     @Override
     public void onDestroy() {
+        unwatchVolume();
         stopPlayback();
         super.onDestroy();
     }

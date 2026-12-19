@@ -3,6 +3,7 @@ package com.walid.noor;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.AlarmManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -24,6 +25,7 @@ import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.PowerManager;
 import android.os.SystemClock;
 import android.os.Vibrator;
 import android.util.Base64;
@@ -536,6 +538,65 @@ public class MainActivity extends Activity {
     public class Bridge {
 
         @JavascriptInterface
+        public void schedulePrayers() {
+            PrayerAlarms.reschedule(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public String prayerStatus() {
+            try {
+                org.json.JSONObject o = new org.json.JSONObject();
+                boolean exact = true;
+                if (Build.VERSION.SDK_INT >= 31) {
+                    AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+                    exact = am != null && am.canScheduleExactAlarms();
+                }
+                PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+                boolean battery = Build.VERSION.SDK_INT < 23 || (pm != null && pm.isIgnoringBatteryOptimizations(getPackageName()));
+                o.put("exact", exact);
+                o.put("battery", battery);
+                o.put("notif", hasPermission(Manifest.permission.POST_NOTIFICATIONS) || Build.VERSION.SDK_INT < 33);
+                return o.toString();
+            } catch (Throwable t) {
+                return "{}";
+            }
+        }
+
+        @JavascriptInterface
+        public void requestBackground() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        if (Build.VERSION.SDK_INT >= 23) {
+                            PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+                            if (pm != null && !pm.isIgnoringBatteryOptimizations(getPackageName())) {
+                                Intent i = new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
+                                i.setData(Uri.parse("package:" + getPackageName()));
+                                startActivity(i);
+                            }
+                        }
+                    } catch (Throwable ignored) {
+                    }
+                    try {
+                        if (Build.VERSION.SDK_INT >= 31) {
+                            AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+                            if (am != null && !am.canScheduleExactAlarms()) {
+                                Intent i = new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM);
+                                i.setData(Uri.parse("package:" + getPackageName()));
+                                startActivity(i);
+                            }
+                        }
+                    } catch (Throwable ignored) {
+                    }
+                    if (Build.VERSION.SDK_INT >= 33 && !hasPermission(Manifest.permission.POST_NOTIFICATIONS)) {
+                        requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIFY);
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
         public String appVersion() {
             return appVersionName();
         }
@@ -543,6 +604,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void checkUpdate() {
             checkForUpdate(true);
+        }
+
+        @JavascriptInterface
+        public void checkUpdateAuto() {
+            checkForUpdate(false);
         }
 
         @JavascriptInterface
@@ -661,8 +727,14 @@ public class MainActivity extends Activity {
                 e.putString("digits", o.optString("digits", "ar"));
                 e.putString("widgetDigits", o.optString("widgetDigits", "ar"));
                 e.putString("lang", o.optString("lang", "ar"));
+                e.putBoolean("adhanOn", o.optBoolean("adhanOn", true));
+                e.putBoolean("notifOn", o.optBoolean("notifOn", true));
+                e.putString("adhanKey", o.optString("adhanKey", "makkah"));
+                e.putBoolean("remindMorning", o.optBoolean("remindMorning", false));
+                e.putBoolean("remindEvening", o.optBoolean("remindEvening", false));
                 e.apply();
                 PrayerWidget.updateAll(MainActivity.this);
+                PrayerAlarms.reschedule(MainActivity.this);
             } catch (Exception ignored) {
             }
         }
@@ -797,6 +869,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        try { PrayerAlarms.reschedule(this); } catch (Throwable ignored) {}
         if (web != null) web.onResume();
         if (qiblaWanted) startQiblaSensors();
     }

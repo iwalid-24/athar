@@ -1,6 +1,12 @@
 /* Athar — recitations (per-surah mp3, streamed) */
 var RECITERS = [
   {
+    id: 'husary',
+    ar: 'محمود خليل الحصري', en: 'Mahmoud Khalil Al-Husary',
+    sub_ar: 'المصحف المرتل', sub_en: 'Murattal mushaf',
+    server: 'https://cdn.mp3quran.net/audio/mahmoud-husary/r1/'
+  },
+  {
     id: 'minshawi',
     ar: 'محمد صديق المنشاوي', en: 'Muhammad Siddiq Al-Minshawi',
     sub_ar: 'المصحف المرتل', sub_en: 'Murattal mushaf',
@@ -13,10 +19,10 @@ var RECITERS = [
     server: 'https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r3/'
   },
   {
-    id: 'husary',
-    ar: 'محمود خليل الحصري', en: 'Mahmoud Khalil Al-Husary',
-    sub_ar: 'المصحف المرتل', sub_en: 'Murattal mushaf',
-    server: 'https://cdn.mp3quran.net/audio/mahmoud-husary/r1/'
+    id: 'qatami',
+    ar: 'ناصر القطامي', en: 'Nasser Al-Qatami',
+    sub_ar: 'مصحف رمضان ١٤٣٨هـ', sub_en: 'Ramadan 1438 AH mushaf',
+    server: 'https://www.mazameer.com/Sounds/Al-Jazeerah/Naser_Al-Qtami/Musshaf_1438-2017/'
   },
   {
     id: 'dosari',
@@ -37,10 +43,10 @@ var RECITERS = [
     server: 'https://cdn.mp3quran.net/audio/mishary-alafasy/r1/'
   },
   {
-    id: 'qatami',
-    ar: 'ناصر القطامي', en: 'Nasser Al-Qatami',
-    sub_ar: 'مصحف رمضان ١٤٣٨هـ', sub_en: 'Ramadan 1438 AH mushaf',
-    server: 'https://www.mazameer.com/Sounds/Al-Jazeerah/Naser_Al-Qtami/Musshaf_1438-2017/'
+    id: 'ajami',
+    ar: 'أحمد بن علي العجمي', en: 'Ahmad bin Ali Al-Ajami',
+    sub_ar: 'المصحف المرتل', sub_en: 'Murattal mushaf',
+    server: 'https://cdn.mp3quran.net/audio/ahmad-ajmi/r1/'
   }
 ];
 function reciterUrl(reciter, surah) {

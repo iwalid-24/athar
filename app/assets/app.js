@@ -24,12 +24,17 @@
       updLater: 'لاحقًا', upToDate: 'أنت على أحدث نسخة', updCheck: 'تحقق من التحديث', updVersion: 'الإصدار {0}', updChecking: 'جارٍ التحقق…',
       reorder: 'ترتيب', reorderDone: 'تم', moveUp: 'أعلى', moveDown: 'أسفل',
       surahsIndex: 'السور', juzIndex: 'الأجزاء', juzOpen: 'افتح الجزء',
+      shareTitle: 'شَارِك ولك الأجر', shareBody: 'شارك التطبيق مع من تحب، ولك مثل أجره بإذن الله',
+      shareBtn: 'مشاركة التطبيق', shareCopied: 'تم نسخ اللينك', shareText: 'أثر | Athar — قرآن وأذكار وسبحة ومواقيت صلاة لأندرويد',
+      bgTitle: 'الأذان والتنبيهات والتطبيق مقفول', bgSub: 'يحتاج السماح بالعمل في الخلفية',
+      bgAllow: 'اسمح', bgOn: 'مفعّل', bgOff: 'غير مسموح', bgChecking: 'جارٍ التحقق…',
+      supportTitle: 'دعم التطبيق', supportPaypalOnly: 'عبر PayPal',
       dhikrPick: 'اختر الذكر', target: 'الهدف', reset: 'تصفير', resetDone: 'تم تصفير العداد',
       cycleDone: 'أكملت {0} مرة — تقبّل الله',
       today: 'اليوم', cycles: 'الدورات', total: 'الإجمالي', times: 'مرة',
       of: 'من', endless: '∞', tapHint: 'اضغط في المنتصف للتسبيح',
       contactTitle: 'تواصل معنا', contactNote: 'يسعدنا استقبال ملاحظاتك واقتراحاتك',
-      supportApp: 'دعم التطبيق', supportWays: 'PayPal', supportPaypal: 'افتح رابط PayPal', supportBank: 'تحويل بنكي', copyIban: 'نسخ الـ IBAN', ibanCopied: 'تم نسخ الـ IBAN', ibanCopyFailed: 'لو النسخ ما اشتغلش، اضغط مطوّلًا على الرقم وانسخه.',
+      supportApp: 'دعم التطبيق', supportWays: 'PayPal أو تحويل بنكي', supportPaypal: 'افتح رابط PayPal', supportBank: 'تحويل بنكي', copyIban: 'نسخ الـ IBAN', ibanCopied: 'تم نسخ الـ IBAN', ibanCopyFailed: 'لو النسخ ما اشتغلش، اضغط مطوّلًا على الرقم وانسخه.',
       language: 'اللغة', langNote: 'اختر لغة التطبيق',
       prevSurah: 'السابقة', nextSurah: 'التالية', close: 'إغلاق',
       quranNote: 'النص القرآني من مشروع تنزيل، وهو المصدر المعتمد للنص في موقع المصحف الإلكتروني بجامعة الملك سعود.',
@@ -92,7 +97,7 @@
       nightFrom: 'الليل من المغرب إلى الفجر', until: 'حتى',
       /* adhan page */
       adhanPage: 'الأذان', adhanFor: 'تشغيل الأذان لكل صلاة', adhanSounds: 'أصوات الأذان',
-      adhanPageNote: 'الأذان يعمل والتطبيق مفتوح، ويُشغَّل مرة واحدة لكل صلاة.',
+      adhanPageNote: 'الأذان يشتغل حتى والتطبيق مقفول أو الشاشة مقفولة، مرة واحدة لكل صلاة. لو ما اشتغلش، اضغط «اسمح» في الإعدادات.',
       perPrayer: 'صلوات الأذان', testSound: 'تجربة', playingNow: 'يُشغَّل الآن',
       /* widget */
       widget: 'ويدجت مواقيت الصلاة', widgetNote: 'أضف الودجت من شاشة الهاتف الرئيسية: اضغط مطولًا على الشاشة ثم الودجت واختر أثر.',
@@ -126,12 +131,17 @@
       updLater: 'Later', upToDate: 'You are up to date', updCheck: 'Check for updates', updVersion: 'Version {0}', updChecking: 'Checking…',
       reorder: 'Arrange', reorderDone: 'Done', moveUp: 'Move up', moveDown: 'Move down',
       surahsIndex: 'Surahs', juzIndex: 'Juz', juzOpen: 'Open juz',
+      shareTitle: 'Share it, and be rewarded', shareBody: 'Share the app with someone you love; you get the same reward, God willing',
+      shareBtn: 'Share the app', shareCopied: 'Link copied', shareText: 'Athar — Quran, azkar, tasbih and prayer times for Android',
+      bgTitle: 'Adhan and reminders with the app closed', bgSub: 'Needs permission to run in the background',
+      bgAllow: 'Allow', bgOn: 'Allowed', bgOff: 'Not allowed', bgChecking: 'Checking…',
+      supportTitle: 'Support the app', supportPaypalOnly: 'via PayPal',
       dhikrPick: 'Choose dhikr', target: 'Target', reset: 'Reset', resetDone: 'Counter reset',
       cycleDone: 'Completed {0} — may Allah accept',
       today: 'Today', cycles: 'Cycles', total: 'Total', times: 'times',
       of: 'of', endless: '∞', tapHint: 'Tap the centre to count',
       contactTitle: 'Contact us', contactNote: 'We would love to hear your feedback and suggestions',
-      supportApp: 'Support the app', supportWays: 'PayPal', supportPaypal: 'Open PayPal link', supportBank: 'Bank transfer', copyIban: 'Copy IBAN', ibanCopied: 'IBAN copied', ibanCopyFailed: 'If copying fails, press and hold the number and copy it manually.',
+      supportApp: 'Support the app', supportWays: 'PayPal or bank transfer', supportPaypal: 'Open PayPal link', supportBank: 'Bank transfer', copyIban: 'Copy IBAN', ibanCopied: 'IBAN copied', ibanCopyFailed: 'If copying fails, press and hold the number and copy it manually.',
       language: 'Language', langNote: 'Choose the app language',
       prevSurah: 'Previous', nextSurah: 'Next', close: 'Close',
       quranNote: 'Quran text from the Tanzil project, the text source used by the KSU Electronic Moshaf at quran.ksu.edu.sa.',
@@ -184,7 +194,7 @@
       witr: 'Witr', witrRange: 'After Isha until Fajr', bestTime: 'Best in the last third',
       nightFrom: 'Night runs from Maghrib to Fajr', until: 'until',
       adhanPage: 'Adhan', adhanFor: 'Play adhan for each prayer', adhanSounds: 'Adhan sounds',
-      adhanPageNote: 'The adhan plays while the app is open, once per prayer.',
+      adhanPageNote: 'The adhan plays even with the app or the screen closed, once per prayer. If it does not, tap "Allow" in Settings.',
       perPrayer: 'Prayers', testSound: 'Preview', playingNow: 'Playing',
       widget: 'Prayer times widget', widgetNote: 'Add the widget from your home screen: long-press the screen, choose Widgets, then Athar.',
       hijri: 'Hijri', gregorian: 'Gregorian',
@@ -392,7 +402,9 @@
       NATIVE.saveWidgetConfig(JSON.stringify({
         city: cityName(), lat: S.city.lat, lng: S.city.lng, tz: S.city.tz,
         method: S.method, hanafi: S.hanafi, hijri: hijriToday(), alpha: S.widgetAlpha,
-        clock: S.clock, digits: S.digits, lang: S.lang, widgetDigits: S.widgetDigits
+        clock: S.clock, digits: S.digits, lang: S.lang, widgetDigits: S.widgetDigits,
+        adhanOn: !!S.adhanOn, notifOn: !!S.notifOn, adhanKey: S.adhanKey,
+        remindMorning: !!S.remindMorning, remindEvening: !!S.remindEvening
       }));
     } catch (e) {}
   }
@@ -496,18 +508,34 @@
     '</section>';
   }
 
+  function clearUpdLoading() {
+    var row = document.getElementById('updRow');
+    if (!row) return;
+    row.classList.remove('loading');
+    var lb = row.querySelector('.upd-row-label');
+    if (lb) lb.textContent = t('updCheck');
+  }
+
+  /* v3.12.17: the app looks for a new release by itself — on launch, when it comes
+     back to the foreground and every quarter of an hour while it stays open */
+  function autoCheckUpdate() {
+    try { if (NATIVE && NATIVE.checkUpdateAuto) NATIVE.checkUpdateAuto(); } catch (e) {}
+  }
+
   window.__atharUpdate = function (info) {
+    clearUpdLoading();
     if (!info) return;
     UPD.latest = info.latest || '';
     UPD.url = info.url || '';
     UPD.apk = info.apk || info.url || '';
     if (info.installed) UPD.installed = info.installed;
-    if (info.manual && !updateAvailable()) { toast(t('upToDate')); return; }
+    if (!updateAvailable()) { if (info.manual) toast(t('upToDate')); return; }
     if (S.tab === 'home') renderHome();
     else toast(t('updTitle', num(String(UPD.latest).replace(/^v/i, ''))));
   };
 
   window.__atharNoUpdate = function (info) {
+    clearUpdLoading();
     if (info && info.installed) UPD.installed = info.installed;
     toast(t('upToDate'));
   };
@@ -751,8 +779,16 @@
               : '<p class="tf-missing">' + t('tafsirMissing') + '</p>') +
       '</div>' +
       '<div class="tf-foot">' +
-        '<button class="tf-copy" data-act="print-copy-ayah" data-key="' + s + ':' + a + '">' +
-          '<svg><use href="#i-copy"/></svg>' + t('copyAyah') + '</button>' +
+        '<div class="tf-acts">' +
+          '<button class="tf-copy" data-act="print-copy-ayah" data-key="' + s + ':' + a + '">' +
+            '<svg><use href="#i-copy"/></svg>' + t('copyAyah') + '</button>' +
+          '<button class="tf-copy" data-act="share-ayah" data-s="' + s + '" data-i="' + (a - 1) + '">' +
+            '<svg><use href="#i-share"/></svg>' + t('shareAyah') + '</button>' +
+          '<button class="tf-copy tf-icon" aria-label="' + esc(t((bookmark && bookmark.surah === s && bookmark.ayah === a - 1) ? 'bookmarkRemove' : 'bookmarkSet')) +
+            '" data-act="' + ((bookmark && bookmark.surah === s && bookmark.ayah === a - 1) ? 'unmark-ayah' : 'mark-ayah') +
+            '" data-s="' + s + '" data-i="' + (a - 1) + '">' +
+            '<svg><use href="#i-bookmark"/></svg></button>' +
+        '</div>' +
         '<span class="tf-credit">' + t('tafsirSource', tfDigits(TAFSIR ? TAFSIR.version : '')) + '</span>' +
       '</div>';
     var wrap = $('#tfWrap'), sheet = $('#tfSheet');
@@ -967,7 +1003,7 @@
     if (!pg) return '';
     var surah = QURAN.surahs[+pg.a.split(':')[0] - 1];
     return '<button class="mark-row compact resume-row" data-act="resume-reading">' +
-      '<span class="mk-ico"><svg><use href="#i-book"/></svg></span>' +
+      '<span class="mk-ico resume-ico"><svg><use href="#i-book"/></svg></span>' +
       '<span class="mk-main"><span class="mk-kicker">' + t('resumeReading') + '</span>' +
       '<span class="mk-name">' + t('resumeAt', esc(S.lang === 'ar' ? surah.name : surah.tname), num(pg.p)) + '</span></span>' +
       '<span class="mk-go"><svg><use href="#i-chevron"/></svg></span></button>';
@@ -1032,6 +1068,24 @@
   }
 
 
+  /* v3.12.17: switching between the surah list and the juz list swaps only the
+     list itself, so nothing reloads and the search box keeps what was typed */
+  function switchQuranTab(tab) {
+    if (tab !== 'surahs' && tab !== 'juz') return;
+    if (tab === S.quranTab) return;
+    S.quranTab = tab;
+    var segs = view.querySelectorAll('.quran-seg [data-qt]');
+    for (var i = 0; i < segs.length; i++) {
+      segs[i].classList.toggle('active', segs[i].getAttribute('data-qt') === tab);
+    }
+    var body = document.getElementById('qbody');
+    if (!body) { renderQuranIndex(); return; }
+    body.innerHTML = tab === 'juz'
+      ? '<div class="juz-list">' + juzStarts().map(juzRowHTML).join('') + '</div>'
+      : '<div class="section-title">' + t('tabQuran') + '</div>' +
+        '<div class="surah-list" id="slist">' + QURAN.surahs.map(surahRow).join('') + '</div>';
+  }
+
   function renderQuranIndex() {
     S.surah = null;
     view.onscroll = null;
@@ -1059,7 +1113,7 @@
           '<button class="seg-item' + (isJuz ? '' : ' active') + '" data-qt="surahs">' + t('surahsIndex') + '</button>' +
           '<button class="seg-item' + (isJuz ? ' active' : '') + '" data-qt="juz">' + t('juzIndex') + '</button>' +
         '</div>' +
-        body +
+        '<div id="qbody">' + body + '</div>' +
       '<p class="source-note">' + t('quranNote') + '</p></div></div>';
     view.innerHTML = html;
     setFab(reciterFab());
@@ -1097,7 +1151,7 @@
     var out = '';
     var marked = (bookmark && bookmark.surah === s.id) ? bookmark.ayah : -1;
     for (var i = 0; i < s.ayahs.length; i++) {
-      out += '<span class="v' + (i === marked ? ' marked' : '') + '" data-s="' + s.id + '" data-a="' + i + '">' +
+      out += '<span class="v' + (i === marked ? ' marked' : '') + '" data-s="' + s.id + '" data-a="' + (i + 1) + '">' +
         (i === marked ? '<span class="mark-flag"><svg><use href="#i-bookmark"/></svg></span>' : '') +
         esc(s.ayahs[i]) + '<span class="num">' + num(i + 1) + '</span></span> ';
     }
@@ -1168,7 +1222,8 @@
         if (typeof w[0] === 'number') {
           html += '<button aria-label="' + t('tafsirOpen') + '" class="mt-ayah" data-act="ayah-tafsir" data-key="' + w[2] + '" data-advance="' + w[1] + '">' + num(w[0]) + '</button> ';
         } else {
-          html += '<span class="mt-word" data-advance="' + w[1] + '">' + esc(w[0]) + ' </span>';
+          var kp = String(w[2]).split(':');
+          html += '<span class="mt-word" data-advance="' + w[1] + '" data-s="' + kp[0] + '" data-a="' + kp[1] + '">' + esc(w[0]) + ' </span>';
         }
       }
       html += '</div>';
@@ -1733,6 +1788,7 @@
   var ADHAN_SOUNDS = [
     { k: 'makkah', ar: 'أذان الحرم المكي', en: 'Makkah Haram adhan', sub_ar: 'المسجد الحرام', sub_en: 'Masjid al-Haram' },
     { k: 'madinah', ar: 'أذان الحرم المدني', en: 'Madinah Haram adhan', sub_ar: 'المسجد النبوي', sub_en: 'The Prophet\'s Mosque' },
+    { k: 'tobar', ar: 'أذان الشيخ نصر الدين طوبار', en: 'Sheikh Nasser al-Din Tobar adhan', sub_ar: 'تسجيل كامل · ٣:٣٩', sub_en: 'Full recording · 3:39' },
     { k: 'qatami', ar: 'أذان ناصر القطامي', en: 'Nasser Al-Qatami adhan', sub_ar: 'الشيخ ناصر القطامي', sub_en: 'Sheikh Nasser Al-Qatami' },
     { k: 'alafasy', ar: 'أذان مشاري العفاسي', en: 'Mishary Alafasy adhan', sub_ar: 'الشيخ مشاري راشد العفاسي', sub_en: 'Sheikh Mishary Rashid Alafasy' }
   ];
@@ -2059,30 +2115,10 @@
     view.scrollTop = 0;
   }
 
-  function renderAzkar() {
-    if (!S.azkarCat) return renderAzkarMenu();
-    if (S.azkarCat !== 'morning-evening') return renderAzkarCat(S.azkarCat);
-    S.surah = null;
-    view.onscroll = null;
+  function azkarCardsHTML() {
     var list = sortByIds(azkarList(), savedOrder('azkar-' + S.azkarTab), function (z) { return z.order; });
     var counts = azkarState.counts;
-    var doneCount = list.filter(function (z) { return (counts[z.order] || 0) >= z.count; }).length;
-    var pct = list.length ? Math.round(doneCount / list.length * 100) : 0;
-
-    var html = '<div class="page">' +
-      azkarBackBar(t('azcatMorningEvening')) +
-      '<div class="segmented">' +
-        '<button class="seg-item' + (S.azkarTab === 'morning' ? ' active' : '') + '" data-az="morning">' + t('morning') + '</button>' +
-        '<button class="seg-item' + (S.azkarTab === 'evening' ? ' active' : '') + '" data-az="evening">' + t('evening') + '</button>' +
-      '</div>' +
-      '<div class="progress-wrap">' +
-        '<div class="progress-bar"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
-        '<div class="progress-txt">' + t('progressOf', num(doneCount), num(list.length)) + '</div>' +
-        '<button class="ord-toggle small' + (S.reorder ? ' on' : '') + '" data-act="reorder">' +
-          '<svg><use href="#i-' + (S.reorder ? 'check' : 'grip') + '"/></svg>' + esc(t(S.reorder ? 'reorderDone' : 'reorder')) +
-        '</button>' +
-      '</div>';
-
+    var out = '';
     list.forEach(function (z, i) {
       var c = counts[z.order] || 0;
       var done = c >= z.count;
@@ -2093,7 +2129,7 @@
         (z.tr ? '<div class="dd"><b>' + t('transliteration') + '</b><p>' + esc(z.tr) + '</p></div>' : '') +
         (z.src_en ? '<div class="dd"><b>' + t('source') + '</b><p>' + esc(z.src_en) + '</p></div>' : '');
 
-      html += '<article class="zikr' + (done ? ' done' : '') + '" data-z="' + z.order + '">' +
+      out += '<article class="zikr' + (done ? ' done' : '') + '" data-z="' + z.order + '">' +
         '<div class="zikr-head">' +
           '<span class="zikr-tag">' + (S.azkarTab === 'morning' ? t('morning') : t('evening')) + ' · ' + num(i + 1) + '</span>' +
           (S.reorder ? '<span class="drag-handle" role="button" aria-label="' + esc(t('dragHandle')) + '"><svg><use href="#i-grip"/></svg></span>' : '') +
@@ -2112,15 +2148,62 @@
         '<div class="zikr-details" id="zd-' + z.order + '" hidden>' + body + '</div>' +
       '</article>';
     });
-    html += '<p class="source-note">' + t('azkarNote') + '</p></div>';
+    return out;
+  }
+
+  function azkarProgressHTML() {
+    var list = azkarList();
+    var counts = azkarState.counts;
+    var doneCount = list.filter(function (z) { return (counts[z.order] || 0) >= z.count; }).length;
+    var pct = list.length ? Math.round(doneCount / list.length * 100) : 0;
+    return '<div class="progress-bar"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
+      '<div class="progress-txt">' + t('progressOf', num(doneCount), num(list.length)) + '</div>' +
+      '<button class="ord-toggle small' + (S.reorder ? ' on' : '') + '" data-act="reorder">' +
+        '<svg><use href="#i-' + (S.reorder ? 'check' : 'grip') + '"/></svg>' + esc(t(S.reorder ? 'reorderDone' : 'reorder')) +
+      '</button>';
+  }
+
+  function renderAzkar() {
+    if (!S.azkarCat) return renderAzkarMenu();
+    if (S.azkarCat !== 'morning-evening') return renderAzkarCat(S.azkarCat);
+    S.surah = null;
+    view.onscroll = null;
+    var html = '<div class="page' + (S.reorder ? ' reorder-on' : '') + '">' +
+      azkarBackBar(t('azcatMorningEvening')) +
+      '<div class="segmented">' +
+        '<button class="seg-item' + (S.azkarTab === 'morning' ? ' active' : '') + '" data-az="morning">' + t('morning') + '</button>' +
+        '<button class="seg-item' + (S.azkarTab === 'evening' ? ' active' : '') + '" data-az="evening">' + t('evening') + '</button>' +
+      '</div>' +
+      '<div class="progress-wrap" id="azkProg">' + azkarProgressHTML() + '</div>' +
+      '<div id="azkList">' + azkarCardsHTML() + '</div>' +
+      '<p class="source-note">' + t('azkarNote') + '</p></div>';
     view.innerHTML = html;
     view.scrollTop = 0;
     var zpage = view.querySelector('.page');
+    if (zpage) enableDragSort(zpage, 'azkar-' + S.azkarTab, 'data-z');
+  }
+
+  /* v3.12.17: switching between morning and evening redraws only the list and the
+     progress line — no page reload, no scroll jump */
+  function switchAzkarTab(tab) {
+    if (tab !== 'morning' && tab !== 'evening') return;
+    if (tab === S.azkarTab) return;
+    S.azkarTab = tab;
+    var segs = view.querySelectorAll('.segmented [data-az]');
+    for (var i = 0; i < segs.length; i++) {
+      segs[i].classList.toggle('active', segs[i].getAttribute('data-az') === tab);
+    }
+    var prog = $('#azkProg');
+    if (prog) prog.innerHTML = azkarProgressHTML();
+    var list = $('#azkList');
+    if (list) list.innerHTML = azkarCardsHTML();
+    var zpage = view.querySelector('.page');
     if (zpage) {
-      if (S.reorder) zpage.classList.add('reorder-on');
+      delete zpage.dataset.dragOn;
       enableDragSort(zpage, 'azkar-' + S.azkarTab, 'data-z');
     }
   }
+
 
   function azkarProgress() {
     var list = azkarList();
@@ -2336,57 +2419,14 @@
   }
 
   var SUPPORT_PAYPAL = 'https://paypal.me/walids1';
-  /* The public source ships without the author's bank details: the support sheet
-     renders the bank row only when this is set. */
   var SUPPORT_IBAN = '';
+  /* v3.12.17: PayPal only — the bank-transfer option is gone from the app */
   function supportEntry() {
-    return '<button class="contact-row support-entry" data-act="support-app">' +
+    return '<a class="contact-row support-entry" href="' + SUPPORT_PAYPAL + '">' +
       '<span class="c-ico support-ico"><svg><use href="#i-support"/></svg></span>' +
-      '<span class="c-body"><span class="c-label" data-t="supportApp">' + t('supportApp') + '</span><span class="support-sub" data-t="supportWays">' + t('supportWays') + '</span></span>' +
-      '<span class="c-arrow" aria-hidden="true">›</span></button>';
+      '<span class="c-body"><span class="c-label" data-t="supportApp">' + t('supportApp') + '</span><span class="support-sub" data-t="supportPaypalOnly">' + t('supportPaypalOnly') + '</span></span>' +
+      '<span class="c-arrow" aria-hidden="true">›</span></a>';
   }
-  function openSupport() {
-    openSheet(sheetHead(t('supportApp')) + '<div class="contact-list support-options">' +
-      '<a class="contact-row" id="supportPayPal" href="' + SUPPORT_PAYPAL + '">' +
-        '<span class="c-ico support-ico"><svg><use href="#i-support"/></svg></span>' +
-        '<span class="c-body"><span class="c-label">PayPal</span><span class="support-sub">' + t('supportPaypal') + '</span></span>' +
-        '<span class="c-arrow" aria-hidden="true">›</span></a>' +
-      (SUPPORT_IBAN ?
-      '<section class="support-bank" aria-label="' + t('supportBank') + '">' +
-        '<div class="support-bank-top"><div><span class="c-label">' + t('supportBank') + '</span><span class="support-sub">IBAN</span></div>' +
-        '<button class="icon-btn support-copy" id="supportCopy" data-act="copy-iban" aria-label="' + t('copyIban') + '"><svg><use href="#i-copy"/></svg></button></div>' +
-        '<code class="support-iban" id="supportIban" dir="ltr">' + SUPPORT_IBAN + '</code>' +
-        '<div class="support-status" id="supportStatus" role="status" aria-live="polite"></div>' +
-      '</section>' : '') + '</div>');
-  }
-  function copySupportIban() {
-    var status = $('#supportStatus');
-    function done(ok) {
-      if (status && status.isConnected) status.textContent = t(ok ? 'ibanCopied' : 'ibanCopyFailed');
-    }
-    if (NATIVE && NATIVE.copyText) {
-      try { if (NATIVE.copyText(SUPPORT_IBAN) === true) { done(true); return; } } catch (e) {}
-    }
-    function fallback() {
-      var field = document.createElement('textarea');
-      field.value = SUPPORT_IBAN;
-      field.readOnly = true;
-      field.style.cssText = 'position:fixed;left:0;top:0;opacity:0;pointer-events:none';
-      document.body.appendChild(field);
-      field.select();
-      var copied = false;
-      try { copied = document.execCommand('copy'); } catch (e) {}
-      field.remove();
-      var button = $('#supportCopy');
-      if (button) button.focus();
-      done(copied);
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      try { navigator.clipboard.writeText(SUPPORT_IBAN).then(function () { done(true); }, fallback); }
-      catch (e) { fallback(); }
-    } else fallback();
-  }
-
   function openSettings() {
     var cities = CITIES.map(function (c, i) {
       var on = Math.abs(c.lat - S.city.lat) < 0.001 && Math.abs(c.lng - S.city.lng) < 0.001;
@@ -2705,16 +2745,64 @@
           '<svg><use href="#i-chevron"/></svg></button>' +
       '</section>' +
       '<section class="card">' +
-        '<button class="plan-row" data-act="check-update" style="width:100%">' +
-          '<span><span data-t="updCheck">' + t('updCheck') + '</span>' +
+        '<button class="plan-row upd-row" id="updRow" data-act="check-update" style="width:100%">' +
+          '<span><span class="upd-row-label">' + t('updCheck') + '</span>' +
           '<span class="set-sub" style="display:block">' + esc(t('updVersion', num(installedVersion()) || '—')) + '</span></span>' +
-          '<svg><use href="#i-update"/></svg></button>' +
+          '<span class="upd-row-ico"><svg><use href="#i-update"/></svg></span></button>' +
+        '<div class="bg-row" id="bgRow">' +
+          '<span class="bg-main"><span class="bg-title">' + t('bgTitle') + '</span>' +
+            '<span class="set-sub">' + t('bgSub') + '</span></span>' +
+          '<button class="bg-btn" data-act="bg-allow">' + t('bgAllow') + '</button>' +
+        '</div>' +
       '</section>' +
-      '<section class="card support-settings">' + supportEntry() + '</section>';
+      shareBannerHTML();
   }
 
   function openSettingsSheet() {
     openSheet(sheetHead(t('settings')) + settingsSheetBody());
+    updateBgRow();
+  }
+
+  /* v3.12.17: the share banner sits at the very bottom of settings */
+  function shareBannerHTML() {
+    return '<section class="share-banner">' +
+      '<div class="sb-top">' +
+        '<span class="sb-ico"><svg><use href="#i-share"/></svg></span>' +
+        '<span class="sb-txt"><b>' + esc(t('shareTitle')) + '</b>' +
+          '<span>' + esc(t('shareBody')) + '</span></span>' +
+      '</div>' +
+      '<button class="sb-btn" data-act="share-app"><svg><use href="#i-share"/></svg>' + esc(t('shareBtn')) + '</button>' +
+    '</section>';
+  }
+
+  function shareApp() {
+    var url = 'https://github.com/iwalid-24/athar/releases/latest';
+    var text = t('shareText');
+    try {
+      if (navigator.share) {
+        navigator.share({ title: 'أثر | Athar', text: text, url: url }).catch(function () {});
+        return;
+      }
+    } catch (e) {}
+    var done = false;
+    try { if (NATIVE && NATIVE.copyText) done = NATIVE.copyText(url); } catch (e) {}
+    toast(t(done ? 'shareCopied' : 'shareBtn'));
+  }
+
+  function updateBgRow() {
+    var row = $('#bgRow');
+    if (!row) return;
+    var st = null;
+    try { if (NATIVE && NATIVE.prayerStatus) st = JSON.parse(NATIVE.prayerStatus()); } catch (e) { st = null; }
+    var ok = !!(st && st.exact && st.battery && st.notif);
+    row.classList.toggle('ok', ok);
+    var btn = row.querySelector('.bg-btn');
+    if (btn) {
+      btn.textContent = ok ? t('bgOn') : t('bgAllow');
+      btn.disabled = ok;
+    }
+    var sub = row.querySelector('.set-sub');
+    if (sub) sub.textContent = ok ? t('bgOn') : t('bgSub');
   }
 
   function applySetting(k, v) {
@@ -2750,6 +2838,7 @@
         }
         save('noor.settings', settings);
         applyNotif();
+        pushWidgetConfig();
       }
     }
     /* v3.12.8: a setting change redraws only its own row. The page is not
@@ -2861,6 +2950,7 @@
         el.classList.toggle('on', S.adhanOn);
         el.setAttribute('aria-checked', String(S.adhanOn));
         if (!S.adhanOn) stopAdhan();
+        pushWidgetConfig();
         return;
       }
       if (act === 'adhan-test') { playAdhan(); return; }
@@ -2870,12 +2960,14 @@
         S.remindMorning = !S.remindMorning; settings.remindMorning = S.remindMorning;
         save('noor.settings', settings); el.classList.toggle('on', S.remindMorning);
         if (S.remindMorning && NATIVE && NATIVE.requestNotifications) { try { NATIVE.requestNotifications(); } catch (e) {} }
+        pushWidgetConfig();
         return;
       }
       if (act === 'rem-evening') {
         S.remindEvening = !S.remindEvening; settings.remindEvening = S.remindEvening;
         save('noor.settings', settings); el.classList.toggle('on', S.remindEvening);
         if (S.remindEvening && NATIVE && NATIVE.requestNotifications) { try { NATIVE.requestNotifications(); } catch (e) {} }
+        pushWidgetConfig();
         return;
       }
       if (act === 'my-location') { useMyLocation(); return; }
@@ -2899,12 +2991,22 @@
         return;
       }
       if (act === 'check-update') {
-        if (NATIVE && NATIVE.checkUpdate) { toast(t('updChecking')); NATIVE.checkUpdate(); }
-        else toast(t('upToDate'));
+        var urow = document.getElementById('updRow');
+        if (urow) {
+          urow.classList.add('loading');
+          var lb = urow.querySelector('.upd-row-label');
+          if (lb) lb.textContent = t('updChecking');
+        }
+        if (NATIVE && NATIVE.checkUpdate) NATIVE.checkUpdate();
+        else { clearUpdLoading(); toast(t('upToDate')); }
         return;
       }
-      if (act === 'support-app') { openSupport(); return; }
-      if (act === 'copy-iban') { copySupportIban(); return; }
+      if (act === 'share-app') { shareApp(); return; }
+      if (act === 'bg-allow') {
+        if (NATIVE && NATIVE.requestBackground) NATIVE.requestBackground();
+        setTimeout(updateBgRow, 1200);
+        return;
+      }
       if (act === 'rec-picker') { openReciterPicker(); return; }
       if (act === 'resume-reading') { if (MUSHAF.pages[reading.page - 1]) go('#/quran/page/' + reading.page); return; }
       if (act === 'go-mark') { if (bookmark) go('#/quran/' + bookmark.surah + '/' + bookmark.ayah); return; }
@@ -2920,6 +3022,7 @@
       settings.adhanKey = S.adhanKey; save('noor.settings', settings);
       var chips = view.querySelectorAll('[data-adhan-key]');
       for (var i = 0; i < chips.length; i++) chips[i].classList.toggle('active', chips[i] === el);
+      pushWidgetConfig();
       return;
     }
 
@@ -2989,6 +3092,11 @@
       return;
     }
     if (el.hasAttribute('data-a')) {
+      /* v3.12.17: a tap anywhere in the ayah opens its tafsir, not just the number */
+      openTafsir(+el.getAttribute('data-s'), +el.getAttribute('data-a'));
+      return;
+    }
+    if (false && el.hasAttribute('data-a')) {
       var sId = +el.getAttribute('data-s'), aIdx = +el.getAttribute('data-a');
       var isMark = bookmark && bookmark.surah === sId && bookmark.ayah === aIdx;
       openSheet(sheetHead(t('surahWord') + ' ' + QURAN.surahs[sId - 1].name + ' · ' + t('ayahWord') + ' ' + num(aIdx + 1)) +
@@ -3009,8 +3117,7 @@
     }
     if (el.hasAttribute('data-tab')) { go('#/' + el.getAttribute('data-tab')); return; }
     if (el.hasAttribute('data-qt')) {
-      S.quranTab = el.getAttribute('data-qt');
-      renderQuranIndex();
+      switchQuranTab(el.getAttribute('data-qt'));
       return;
     }
     if (el.hasAttribute('data-juzpage')) {
@@ -3036,8 +3143,7 @@
       return;
     }
     if (el.hasAttribute('data-az')) {
-      S.azkarTab = el.getAttribute('data-az');
-      renderAzkar();
+      switchAzkarTab(el.getAttribute('data-az'));
       return;
     }
     if (el.hasAttribute('data-zap')) {
@@ -3184,6 +3290,8 @@
     if (w && w.classList.contains('open')) { clearExitPrompt(); closeSheet(); return true; }
     if (MF.fullscreen) { setMushafFullscreen(false, true); return true; }
     if (S.tab === 'quran' && $('#mfFrame')) { clearExitPrompt(); go('#/quran'); return true; }
+    /* v3.12.17: back returns to the page before, not straight to the home screen */
+    if (history.length > 1) { clearExitPrompt(); history.back(); return true; }
     if (S.tab !== 'home') { clearExitPrompt(); go('#/home'); return true; }
     if (exitUntil > Date.now()) { clearExitPrompt(); return false; }
     exitUntil = Date.now() + 2500;
@@ -3223,12 +3331,14 @@
   route();
 
   pushWidgetConfig();
+  setTimeout(autoCheckUpdate, 4000);
+  setInterval(autoCheckUpdate, 15 * 60 * 1000);
   setInterval(tickCountdown, 1000);
   setInterval(checkSchedule, 20000);
   setTimeout(checkSchedule, 1500);
 
   document.addEventListener('visibilitychange', function () {
-    if (!document.hidden) { checkSchedule(); tickCountdown(); }
+    if (!document.hidden) { checkSchedule(); tickCountdown(); autoCheckUpdate(); updateBgRow(); }
     else { saveReadingPosition(); clearExitPrompt(); }
   });
 })();
