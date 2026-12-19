@@ -541,6 +541,8 @@
     w.setAttribute('aria-hidden', 'true');
   }
 
+  var updPending = false;
+
   function clearUpdLoading() {
     var row = document.getElementById('updRow');
     if (!row) return;
@@ -562,8 +564,10 @@
     UPD.url = info.url || '';
     UPD.apk = info.apk || info.url || '';
     if (info.installed) UPD.installed = info.installed;
-    if (!updateAvailable()) { if (info.manual) showUpdateDialog('none'); return; }
-    if (info.manual) showUpdateDialog('update');
+    if (!updateAvailable()) { if (updPending || info.manual) showUpdateDialog('none'); updPending = false; return; }
+    if (updPending || info.manual) showUpdateDialog('update');
+    updPending = false;
+    if (overlayOpen()) return;
     if (S.tab === 'home') renderHome();
     else toast(t('updTitle', num(String(UPD.latest).replace(/^v/i, ''))));
   };
@@ -571,8 +575,11 @@
   window.__atharNoUpdate = function (info) {
     clearUpdLoading();
     if (info && info.installed) UPD.installed = info.installed;
-    if (info && info.manual) showUpdateDialog('none');
+    /* the app's own bridge did not always send the manual flag, so a check the
+       user asked for is remembered here as well */
+    if ((info && info.manual) || updPending) showUpdateDialog('none');
     else toast(t('upToDate'));
+    updPending = false;
   };
 
   function renderHome() {
@@ -2627,8 +2634,11 @@
     /* header */
     ctx.textAlign = 'center';
     ctx.fillStyle = '#D9B24C';
+    /* v3.12.20: the banner carries the app's exact name, taken from the header */
+    var brandEl = document.getElementById('appTitle');
+    var brand = (brandEl && brandEl.textContent.trim()) || 'أثر | Athar';
     ctx.font = '600 40px Tajawal, serif';
-    ctx.fillText('أثر · Athar', W / 2, 150);
+    ctx.fillText(brand, W / 2, 150);
 
     ctx.fillStyle = 'rgba(244,241,232,0.65)';
     ctx.font = '400 32px Tajawal, serif';
@@ -2798,7 +2808,21 @@
 
   /* v3.12.13: the settings page is gone. The same controls live in a bottom
      sheet opened from the header button that replaced the language button. */
+  function bgReady() {
+    var st = null;
+    try { if (NATIVE && NATIVE.prayerStatus) st = JSON.parse(NATIVE.prayerStatus()); } catch (e) { st = null; }
+    return !!(st && st.exact && st.battery && st.notif);
+  }
+
+  function overlayOpen() {
+    var sh = $('#sheetWrap'), dg = $('#dlgWrap');
+    return !!((sh && sh.classList.contains('open')) || (dg && dg.classList.contains('open')));
+  }
+
   function settingsSheetBody() {
+    /* v3.12.20: the permission row is drawn in its final state, so nothing in the
+       sheet changes after it appears — opening settings is a single, quiet render */
+    var bgOk = bgReady();
     return '' +
       '<section class="card">' +
         '<div class="set-row"><div><div class="set-label" data-t="sLang">' + t('sLang') + '</div></div>' +
@@ -2819,10 +2843,10 @@
         '<div class="set-row"><div><div class="set-label" data-t="sNotif">' + t('sNotif') + '</div>' +
           '<div class="set-sub" data-t="sNotifSub">' + t('sNotifSub') + '</div></div>' +
           seg('notif', S.notifOn ? 'on' : 'off', [['on', t('on'), 'on'], ['off', t('off'), 'off']]) + '</div>' +
-        '<div class="bg-row" id="bgRow">' +
+        '<div class="bg-row' + (bgOk ? ' ok' : '') + '" id="bgRow">' +
           '<span class="bg-main"><span class="bg-title">' + t('bgTitle') + '</span>' +
-            '<span class="set-sub">' + t('bgSub') + '</span></span>' +
-          '<button class="bg-btn" data-act="bg-allow">' + t('bgAllow') + '</button>' +
+            '<span class="set-sub">' + t(bgOk ? 'bgOn' : 'bgSub') + '</span></span>' +
+          '<button class="bg-btn" data-act="bg-allow"' + (bgOk ? ' disabled' : '') + '>' + t(bgOk ? 'bgOn' : 'bgAllow') + '</button>' +
         '</div>' +
       '</section>' +
       '<section class="card">' +
@@ -2841,7 +2865,6 @@
 
   function openSettingsSheet() {
     openSheet(sheetHead(t('settings')) + settingsSheetBody());
-    updateBgRow();
   }
 
   /* v3.12.17: the share banner sits at the very bottom of settings */
@@ -3080,6 +3103,7 @@
         return;
       }
       if (act === 'check-update') {
+        updPending = true;
         var urow = document.getElementById('updRow');
         if (urow) {
           urow.classList.add('loading');

@@ -209,22 +209,20 @@ public class MainActivity extends Activity {
         });
     }
 
-    private void emitUpToDate(String installed) {
-        try {
-            JSONObject o = new JSONObject();
-            o.put("installed", installed);
-            runOnUiThread(new Runnable() {
-                @Override
-                public void run() {
-                    try {
-                        web.evaluateJavascript("window.__atharNoUpdate && window.__atharNoUpdate({installed:"
-                                + JSONObject.quote(installed) + "})", null);
-                    } catch (Exception ignored) {
-                    }
+    private void emitUpToDate(final String installed, final boolean manual) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    JSONObject o = new JSONObject();
+                    o.put("installed", installed);
+                    o.put("manual", manual);
+                    web.evaluateJavascript("window.__atharNoUpdate && window.__atharNoUpdate("
+                            + o.toString() + ")", null);
+                } catch (Exception ignored) {
                 }
-            });
-        } catch (Exception ignored) {
-        }
+            }
+        });
     }
 
     private void checkForUpdate(final boolean manual) {
@@ -257,7 +255,7 @@ public class MainActivity extends Activity {
                     c.setRequestProperty("Accept", "application/vnd.github+json");
                     c.setRequestProperty("User-Agent", "Athar-Android");
                     if (c.getResponseCode() != 200) {
-                        if (manual) emitUpToDate(installed);
+                        if (manual) emitUpToDate(installed, manual);
                         return;
                     }
                     StringBuilder sb = new StringBuilder();
@@ -286,10 +284,10 @@ public class MainActivity extends Activity {
                         out.put("manual", manual);
                         emitUpdate(out);
                     } else if (manual) {
-                        emitUpToDate(installed);
+                        emitUpToDate(installed, manual);
                     }
                 } catch (Exception e) {
-                    if (manual) emitUpToDate(installed);
+                    if (manual) emitUpToDate(installed, manual);
                 } finally {
                     if (c != null) c.disconnect();
                 }
