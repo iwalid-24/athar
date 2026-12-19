@@ -858,8 +858,13 @@ html.mushaf-full .mf-frame{padding:0}
 .mt-opening{padding-top:24px;padding-bottom:24px}
 .mt-line{display:flex;justify-content:center;align-items:baseline;white-space:nowrap;width:100%;direction:rtl;line-height:var(--lh,2.08)}
 .mt-word,.mt-ayah{flex:0 0 auto;white-space:pre}
-.mt-ayah{font-family:'Tajawal',sans-serif;font-size:.56em;color:var(--gold);min-width:1.65em;height:1.65em;
+.mt-ayah{position:relative;font-family:'Tajawal',sans-serif;font-size:.56em;color:var(--gold);min-width:1.65em;height:1.65em;
   padding:0 .21em;text-align:center;line-height:1.5;border-radius:50%;border:1px solid var(--gold-line);background:rgba(217,178,76,.08)}
+.mt-ayah.marked{background:linear-gradient(160deg,#F3DCA0,#D9B24C);border-color:#F3DCA0;color:#1A1408;font-weight:700}
+.mt-mark{position:absolute;top:-.5em;inset-inline-start:-.35em;width:.8em;height:.8em;display:grid;place-items:center;
+  color:var(--gold);pointer-events:none;filter:drop-shadow(0 0 2px rgba(0,0,0,.9))}
+.mt-mark svg{width:100%;height:100%}
+html[data-theme="light"] .mt-mark{color:#8a6a15}
 .mt-ayah{transition:transform .18s cubic-bezier(.22,.9,.28,1),background-color .18s ease,color .18s ease,
   box-shadow .18s ease,border-color .18s ease;-webkit-tap-highlight-color:transparent}
 .mt-ayah:active{transform:scale(.8);color:transparent;background:rgba(217,178,76,.02);
@@ -1103,3 +1108,29 @@ body.has-player .fab-host .rec-fab{bottom:calc(200px + env(safe-area-inset-botto
 /* v3.12.17: every word of a mushaf ayah is a tap target for its tafsir */
 .mt-word{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .mt-word:active{color:var(--gold)}
+
+
+/* ---------------------------------------------------------------- v3.12.19 */
+/* the bookmark button in the tafsir sheet reads as set: solid gold */
+.tf-acts .tf-copy.tf-icon.on{background:linear-gradient(160deg,#F3DCA0,#D9B24C);border-color:#F3DCA0;color:#1A1408}
+.tf-acts .tf-copy.tf-icon.on svg{stroke-width:2}
+
+/* the check-for-updates answer pops up in the middle of the screen */
+.dlg-wrap{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:22px;
+  visibility:hidden;opacity:0;transition:opacity .18s ease,visibility .18s}
+.dlg-wrap.open{visibility:visible;opacity:1}
+.dlg-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.62);backdrop-filter:blur(2px)}
+.dlg{position:relative;width:100%;max-width:330px;padding:22px 20px 18px;border-radius:22px;
+  background:var(--bg-2);border:1px solid var(--gold-line);box-shadow:0 24px 60px rgba(0,0,0,.6);
+  text-align:center;transform:translateY(8px) scale(.97);transition:transform .2s cubic-bezier(.22,.9,.28,1)}
+.dlg-wrap.open .dlg{transform:none}
+.dlg-ico{width:46px;height:46px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(217,178,76,.16);color:var(--gold)}
+.dlg-ico svg{width:22px;height:22px}
+.dlg h3{margin:0 0 8px;font-family:'Amiri',serif;font-size:19px;color:var(--text)}
+.dlg p{margin:0 0 16px;font-size:13px;line-height:1.7;color:var(--muted-2)}
+.dlg-acts{display:flex;flex-direction:column;gap:8px}
+.dlg-btn{display:flex;align-items:center;justify-content:center;gap:7px;padding:12px;border-radius:14px;
+  font-size:14px;font-weight:800;text-decoration:none;border:1px solid transparent}
+.dlg-btn.gold{background:linear-gradient(160deg,#F3DCA0,#D9B24C);color:#1A1408;border-color:#F3DCA0}
+.dlg-btn.ghost{background:var(--surface-2);color:var(--muted);border-color:var(--line-soft)}

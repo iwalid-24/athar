@@ -255,6 +255,16 @@
   <div class="sheet" id="sheetBody" role="dialog" aria-modal="true"></div>
 </div>
 
+<div class="dlg-wrap" id="dlgWrap" aria-hidden="true">
+  <div class="dlg-backdrop" data-dlg-close="1"></div>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+    <div class="dlg-ico"><svg><use href="#i-update"/></svg></div>
+    <h3 id="dlgTitle"></h3>
+    <p id="dlgBody"></p>
+    <div class="dlg-acts" id="dlgActs"></div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 <div class="exit-hint" id="exitHint" role="status" aria-live="polite"></div>
 <div id="mfCopyStatus" class="mt-copy-status" role="status" aria-live="polite" hidden></div>

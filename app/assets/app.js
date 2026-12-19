@@ -22,6 +22,8 @@
       dragHint: 'اضغط «ترتيب» وبعدين اسحب الذكر من المقبض أو استخدم الأسهم', dragHandle: 'اسحب للترتيب', juzFrom: 'يبدأ من سورة {0} · آية {1}',
       updTitle: 'نسخة جديدة {0} متاحة', updSub: 'أنت على {0} — اضغط للتحميل', updGet: 'تحميل النسخة الجديدة',
       updLater: 'لاحقًا', upToDate: 'أنت على أحدث نسخة', updCheck: 'تحقق من التحديث', updVersion: 'الإصدار {0}', updChecking: 'جارٍ التحقق…',
+      updNoneTitle: 'لا يوجد تحديثات متاحة', updNoneBody: 'أنت على أحدث إصدار ({0}).',
+      updFoundTitle: 'يتوفر تحديث جديد', updFoundBody: 'الإصدار {0} متاح للتحميل، وأنت على {1}.', okWord: 'حسنًا',
       reorder: 'ترتيب', reorderDone: 'تم', moveUp: 'أعلى', moveDown: 'أسفل',
       surahsIndex: 'السور', juzIndex: 'الأجزاء', juzOpen: 'افتح الجزء',
       shareTitle: 'شَارِك ولك الأجر', shareBody: 'شارك التطبيق مع من تحب، ولك مثل أجره بإذن الله',
@@ -129,6 +131,8 @@
       dragHint: 'Tap Arrange, then drag an item by its handle or use the arrows', dragHandle: 'Drag to reorder', juzFrom: 'Starts at {0}, ayah {1}',
       updTitle: 'Version {0} is available', updSub: 'You are on {0} — tap to download', updGet: 'Download the update',
       updLater: 'Later', upToDate: 'You are up to date', updCheck: 'Check for updates', updVersion: 'Version {0}', updChecking: 'Checking…',
+      updNoneTitle: 'No updates available', updNoneBody: 'You are on the latest version ({0}).',
+      updFoundTitle: 'An update is available', updFoundBody: 'Version {0} is ready to download, you are on {1}.', okWord: 'OK',
       reorder: 'Arrange', reorderDone: 'Done', moveUp: 'Move up', moveDown: 'Move down',
       surahsIndex: 'Surahs', juzIndex: 'Juz', juzOpen: 'Open juz',
       shareTitle: 'Share it, and be rewarded', shareBody: 'Share the app with someone you love; you get the same reward, God willing',
@@ -508,6 +512,35 @@
     '</section>';
   }
 
+  /* v3.12.19: the manual check always answers with a pop-up — no update, or the
+     update with its download button right under it */
+  function showUpdateDialog(kind) {
+    var w = $('#dlgWrap');
+    if (!w) return;
+    var inst = num(installedVersion()) || '—';
+    var latest = num(String(UPD.latest || '').replace(/^v/i, ''));
+    if (kind === 'update') {
+      $('#dlgTitle').textContent = t('updFoundTitle');
+      $('#dlgBody').textContent = t('updFoundBody', latest, inst);
+      $('#dlgActs').innerHTML =
+        '<a class="dlg-btn gold" href="' + esc(UPD.apk || UPD.url || '') + '">' + esc(t('updGet')) + '</a>' +
+        '<button class="dlg-btn ghost" data-dlg-close="1">' + esc(t('updLater')) + '</button>';
+    } else {
+      $('#dlgTitle').textContent = t('updNoneTitle');
+      $('#dlgBody').textContent = t('updNoneBody', inst);
+      $('#dlgActs').innerHTML = '<button class="dlg-btn gold" data-dlg-close="1">' + esc(t('okWord')) + '</button>';
+    }
+    w.classList.add('open');
+    w.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeUpdateDialog() {
+    var w = $('#dlgWrap');
+    if (!w) return;
+    w.classList.remove('open');
+    w.setAttribute('aria-hidden', 'true');
+  }
+
   function clearUpdLoading() {
     var row = document.getElementById('updRow');
     if (!row) return;
@@ -529,7 +562,8 @@
     UPD.url = info.url || '';
     UPD.apk = info.apk || info.url || '';
     if (info.installed) UPD.installed = info.installed;
-    if (!updateAvailable()) { if (info.manual) toast(t('upToDate')); return; }
+    if (!updateAvailable()) { if (info.manual) showUpdateDialog('none'); return; }
+    if (info.manual) showUpdateDialog('update');
     if (S.tab === 'home') renderHome();
     else toast(t('updTitle', num(String(UPD.latest).replace(/^v/i, ''))));
   };
@@ -537,7 +571,8 @@
   window.__atharNoUpdate = function (info) {
     clearUpdLoading();
     if (info && info.installed) UPD.installed = info.installed;
-    toast(t('upToDate'));
+    if (info && info.manual) showUpdateDialog('none');
+    else toast(t('upToDate'));
   };
 
   function renderHome() {
@@ -784,7 +819,8 @@
             '<svg><use href="#i-copy"/></svg>' + t('copyAyah') + '</button>' +
           '<button class="tf-copy" data-act="share-ayah" data-s="' + s + '" data-i="' + (a - 1) + '">' +
             '<svg><use href="#i-share"/></svg>' + t('shareAyah') + '</button>' +
-          '<button class="tf-copy tf-icon" aria-label="' + esc(t((bookmark && bookmark.surah === s && bookmark.ayah === a - 1) ? 'bookmarkRemove' : 'bookmarkSet')) +
+          '<button class="tf-copy tf-icon' + ((bookmark && bookmark.surah === s && bookmark.ayah === a - 1) ? ' on' : '') +
+            '" aria-label="' + esc(t((bookmark && bookmark.surah === s && bookmark.ayah === a - 1) ? 'bookmarkRemove' : 'bookmarkSet')) +
             '" data-act="' + ((bookmark && bookmark.surah === s && bookmark.ayah === a - 1) ? 'unmark-ayah' : 'mark-ayah') +
             '" data-s="' + s + '" data-i="' + (a - 1) + '">' +
             '<svg><use href="#i-bookmark"/></svg></button>' +
@@ -1220,7 +1256,11 @@
       for (var j = 0; j < line.w.length; j++) {
         var w = line.w[j];
         if (typeof w[0] === 'number') {
-          html += '<button aria-label="' + t('tafsirOpen') + '" class="mt-ayah" data-act="ayah-tafsir" data-key="' + w[2] + '" data-advance="' + w[1] + '">' + num(w[0]) + '</button> ';
+          var mkp = String(w[2]).split(':');
+          var isMark = bookmark && bookmark.surah === (+mkp[0]) && (bookmark.ayah + 1) === (+mkp[1]);
+          html += '<button aria-label="' + t('tafsirOpen') + '" class="mt-ayah' + (isMark ? ' marked' : '') +
+            '" data-act="ayah-tafsir" data-key="' + w[2] + '" data-advance="' + w[1] + '">' + num(w[0]) +
+            (isMark ? '<span class="mt-mark"><svg><use href="#i-bookmark"/></svg></span>' : '') + '</button> ';
         } else {
           var kp = String(w[2]).split(':');
           html += '<span class="mt-word" data-advance="' + w[1] + '" data-s="' + kp[0] + '" data-a="' + kp[1] + '">' + esc(w[0]) + ' </span>';
@@ -2514,6 +2554,48 @@
     if (sid) renderSurah(sid, aidx); else route();
   }
 
+  /* v3.12.19: toggling the mark from the tafsir sheet keeps the sheet open, turns
+     the button gold while the mark is set, and puts a badge on the ayah number */
+  function paintBookmarkButton(btn, on) {
+    if (!btn) return;
+    btn.classList.toggle('on', !!on);
+    btn.setAttribute('data-act', on ? 'unmark-ayah' : 'mark-ayah');
+    btn.setAttribute('aria-label', t(on ? 'bookmarkRemove' : 'bookmarkSet'));
+  }
+
+  function refreshMushafMark() {
+    var frame = document.getElementById('mfFrame');
+    if (!frame) return;
+    var btns = frame.querySelectorAll('.mt-ayah[data-key]');
+    for (var i = 0; i < btns.length; i++) {
+      var k = String(btns[i].getAttribute('data-key') || '').split(':');
+      var on = !!bookmark && bookmark.surah === (+k[0]) && (bookmark.ayah + 1) === (+k[1]);
+      btns[i].classList.toggle('marked', on);
+      var badge = btns[i].querySelector('.mt-mark');
+      if (on && !badge) {
+        var sp = document.createElement('span');
+        sp.className = 'mt-mark';
+        sp.innerHTML = '<svg><use href="#i-bookmark"/></svg>';
+        btns[i].appendChild(sp);
+      } else if (!on && badge) {
+        badge.remove();
+      }
+    }
+  }
+
+  function toggleBookmark(sid, aidx, on, keepOpen, btn) {
+    bookmark = on ? { surah: sid, ayah: aidx } : null;
+    save('noor.bookmark', bookmark);
+    toast(t(on ? 'bookmarkSaved' : 'bookmarkRemoved'));
+    refreshMushafMark();
+    if (keepOpen) {
+      paintBookmarkButton(btn, on);
+      return;
+    }
+    closeSheet();
+    if (sid) renderSurah(sid, aidx); else route();
+  }
+
   /* --------------------------------------------------------- share ayah image */
   function ayahText(s, i) { return s.ayahs[i] || ''; }
 
@@ -2921,15 +3003,21 @@
   }
 
   /* ----------------------------------------------------------------- events */
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' || e.key === 'Esc') closeUpdateDialog();
+  });
+
   document.addEventListener('click', function (e) {
     var el = e.target.closest ? e.target.closest(
       '[data-surah],[data-tab],[data-az],[data-zap],[data-zmore],[data-ph],[data-tg],[data-act],' +
       '[data-azcat],[data-azback],' +
       '[data-city],[data-method],[data-asr],[data-plan],[data-reciter],[data-play],[data-adhan-key],' +
-      '[data-lang],[data-set],[data-a],[data-open-ayah],[data-del-dhikr],[data-close],[data-tfclose],[data-qt],[data-juzpage],' +
+      '[data-lang],[data-set],[data-a],[data-open-ayah],[data-del-dhikr],[data-close],[data-tfclose],[data-qt],[data-juzpage],[data-dlg-close],' +
       '[data-az-up],[data-az-down],[data-z-up],[data-z-down],#resetBtn,#resetTodayBtn,#resetTotalBtn,#tapArea'
     ) : null;
     if (!el) return;
+
+    if (el.hasAttribute('data-dlg-close')) { closeUpdateDialog(); return; }
 
     if (el.hasAttribute('data-close')) { closeSheet(); return; }
 
@@ -3011,8 +3099,12 @@
       if (act === 'rec-picker') { openReciterPicker(); return; }
       if (act === 'resume-reading') { if (MUSHAF.pages[reading.page - 1]) go('#/quran/page/' + reading.page); return; }
       if (act === 'go-mark') { if (bookmark) go('#/quran/' + bookmark.surah + '/' + bookmark.ayah); return; }
-      if (act === 'mark-ayah') { setBookmark(+el.getAttribute('data-s'), +el.getAttribute('data-i')); return; }
-      if (act === 'unmark-ayah') { clearBookmark(+el.getAttribute('data-s'), +el.getAttribute('data-i')); return; }
+      if (act === 'mark-ayah' || act === 'unmark-ayah') {
+        var bs = +el.getAttribute('data-s'), ba = +el.getAttribute('data-i');
+        var inTf = !!(el.closest && el.closest('.tf-acts'));
+        toggleBookmark(bs, ba, act === 'mark-ayah', inTf, el);
+        return;
+      }
       if (act === 'share-ayah') { shareAyah(+el.getAttribute('data-s'), +el.getAttribute('data-i')); return; }
       if (act === 'copy-ayah') { copyAyah(+el.getAttribute('data-s'), +el.getAttribute('data-i')); return; }
       return;
