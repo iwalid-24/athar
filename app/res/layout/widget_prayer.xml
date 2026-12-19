@@ -82,7 +82,7 @@
                     android:maxLines="1"
                     android:text="العشاء" />
 
-                <Chronometer android:id="@+id/w_countdown" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="19sp" android:textStyle="bold" android:includeFontPadding="false" android:layout_marginTop="-2dp" android:maxLines="1" android:format="%s" android:countDown="true" android:text="10:52" />
+                <Chronometer android:id="@+id/w_countdown" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="13dp" android:textStyle="bold" android:includeFontPadding="false" android:layout_marginTop="-1dp" android:maxLines="1" android:letterSpacing="-0.03" android:format="%s" android:countDown="true" android:text="10:52:31" />
 
             </LinearLayout>
 

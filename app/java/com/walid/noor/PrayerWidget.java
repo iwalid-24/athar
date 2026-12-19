@@ -85,14 +85,26 @@ public class PrayerWidget extends AppWidgetProvider {
         }
     }
 
-    /* v3.12.25: no per-minute alarms. While the phone is in Doze an app may only
-       fire an allow-while-idle alarm once every nine minutes, so a minute tick can
-       never be reliable there and it would eat the quota the adhan needs. The
-       countdown is a Chronometer in the layout, which the launcher ticks itself
-       without waking anything; the rest of the widget refreshes on the platform's
-       30-minute cycle, when a prayer fires, and whenever the app is opened. */
+    /* v3.12.26: the widget arms exactly one alarm, and it is a plain inexact
+       non-wakeup one at the next minute boundary. Inexact alarms do not draw on the
+       allow-while-idle quota that Doze limits to one fire every nine minutes, so the
+       adhan's alarm clock is never pushed aside by the widget. The trade-off is
+       honest: while the device is awake the minute countdown stays fresh; while it
+       sleeps the alarm fires when the device wakes, and the platform's own
+       updatePeriodMillis (30 min) plus every prayer and every app open cover the rest. */
     private static void schedule(Context context, long msToNext) {
-        // nothing to arm
+        try {
+            AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+            if (am == null) return;
+            Intent tick = new Intent(context, PrayerWidget.class).setAction(ACTION_REFRESH);
+            int flags = Build.VERSION.SDK_INT >= 23
+                    ? PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+                    : PendingIntent.FLAG_UPDATE_CURRENT;
+            PendingIntent tpi = PendingIntent.getBroadcast(context, 42, tick, flags);
+            long now = System.currentTimeMillis();
+            am.set(AlarmManager.RTC, now + (60000L - now % 60000L) + 200L, tpi);
+        } catch (Throwable ignored) {
+        }
     }
 
     private static double num(String s, double fallback) {
@@ -195,6 +207,7 @@ public class PrayerWidget extends AppWidgetProvider {
         int ringId = context.getResources().getIdentifier(
                 step < 10 ? "ring_0" + step : "ring_" + step, "drawable", context.getPackageName());
 
+        Out out = new Out();
         RemoteViews rv = new RemoteViews(context.getPackageName(), LAYOUTS[bucket]);
         int alpha = sp.getInt("alpha", 0);
         if (alpha < 0) alpha = 0;
@@ -205,7 +218,9 @@ public class PrayerWidget extends AppWidgetProvider {
         rv.setTextViewText(R.id.w_next_name, nextName);
         if (ringId != 0) rv.setImageViewResource(R.id.w_ring, ringId);
 
-        // plain text HH:MM, refreshed every minute by an inexact alarm: no seconds, ever
+        /* the countdown: a Chronometer the launcher ticks by itself, hours:minutes:seconds.
+           Kept as its own block so it can be dropped or swapped without touching
+           anything else on the widget. */
         if (Build.VERSION.SDK_INT >= 24) {
             try {
                 long base = SystemClock.elapsedRealtime() + Math.max(0L, msToNext);
@@ -215,51 +230,8 @@ public class PrayerWidget extends AppWidgetProvider {
                 rv.setTextViewText(R.id.w_countdown, arDigits ? arabicDigits(hhmmLeft(msToNext)) : hhmmLeft(msToNext));
             }
         } else {
-            /* below Android 7 a Chronometer cannot count down, so show the plain text */
             rv.setTextViewText(R.id.w_countdown, arDigits ? arabicDigits(hhmmLeft(msToNext)) : hhmmLeft(msToNext));
         }
-
-        for (int i = 0; i < 6; i++) {
-            int color = WHITE;
-            if (i == 1) color = MUTED;
-            if (i == nextIdx) color = GOLD;
-            String name = (i == 1) ? context.getString(R.string.p_sunrise) : prayerName(context, i, friday);
-            rv.setTextViewText(CELL_NAME[i], name);
-            rv.setTextColor(CELL_NAME[i], color);
-            setClock(rv, CELL_TIME[i], CELL_MARK[i], v[i], h12, arDigits, arLang, color);
-        }
-
-        if (bucket >= 1) {
-            rv.setTextViewText(R.id.w_greg, greg(tz, now, arDigits));
-        }
-        if (bucket >= 2) {
-            try {
-                double duhaS = t.sunrise + 20.0 / 60.0;
-                rv.setTextViewText(R.id.w_c7n, context.getString(R.string.p_duha));
-                rv.setTextColor(R.id.w_c7n, WHITE);
-                setClock(rv, R.id.w_c7t, R.id.w_c7m, duhaS, h12, arDigits, arLang, WHITE);
-                rv.setTextViewText(R.id.w_c8n, context.getString(R.string.p_qiyam));
-                rv.setTextColor(R.id.w_c8n, WHITE);
-                Calendar tmr = (Calendar) cal.clone();
-                tmr.add(Calendar.DAY_OF_MONTH, 1);
-                PrayerCalc.Times t2 = PrayerCalc.compute(lat, lng, offset, tmr.get(Calendar.YEAR),
-                        tmr.get(Calendar.MONTH) + 1, tmr.get(Calendar.DAY_OF_MONTH), method, hanafi);
-                double night = (24 + t2.fajr) - v[4];
-                double qiyam = night > 0 ? v[4] + 2 * night / 3 : v[5];
-                setClock(rv, R.id.w_c8t, R.id.w_c8m, qiyam, h12, arDigits, arLang, WHITE);
-            } catch (Throwable ignored) {
-            }
-        }
-
-        Intent open = new Intent(context, MainActivity.class);
-        open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        int flags = Build.VERSION.SDK_INT >= 23
-                ? PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
-                : PendingIntent.FLAG_UPDATE_CURRENT;
-        rv.setOnClickPendingIntent(R.id.w_root, PendingIntent.getActivity(context, 1, open, flags));
-
-        Out out = new Out();
-        out.views = rv;
         out.msToNext = msToNext;
         return out;
     }
