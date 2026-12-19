@@ -35,6 +35,7 @@ public class PrayerAlarms extends BroadcastReceiver {
 
     private static final int REQ_NEXT = 9100;
     private static final int REQ_DAILY = 9101;
+    private static final int REQ_SHOW = 9102;
     private static final String CHANNEL = "athar_prayer";
 
     private static final String[] PRAYER_KEYS = {"fajr", "dhuhr", "asr", "maghrib", "isha"};
@@ -134,7 +135,7 @@ public class PrayerAlarms extends BroadcastReceiver {
                         .setAction(ACTION_PRAYER)
                         .putExtra(EXTRA_KIND, bestKind);
                 PendingIntent pi = PendingIntent.getBroadcast(context, REQ_NEXT, i, flags);
-                setExact(am, bestAt, pi);
+                setExact(context, am, bestAt, pi);
             }
 
             /* one refresh a day, just after midnight, so a changed timezone, a DST
@@ -148,12 +149,30 @@ public class PrayerAlarms extends BroadcastReceiver {
             mid.set(Calendar.MINUTE, 2);
             mid.set(Calendar.SECOND, 0);
             mid.set(Calendar.MILLISECOND, 0);
-            setExact(am, mid.getTimeInMillis(), rpi);
+            setExact(context, am, mid.getTimeInMillis(), rpi);
         } catch (Throwable ignored) {
         }
     }
 
-    private static void setExact(AlarmManager am, long at, PendingIntent pi) {
+    /* v3.12.25: the adhan is a user-visible alarm, so it is armed with setAlarmClock.
+       Doze never defers an alarm clock (unlike setExactAndAllowWhileIdle, which is
+       limited to one fire every nine minutes while the phone is dozing) and the
+       system shows it as the next alarm. Falls back down the chain only if the
+       platform refuses. */
+    private static void setExact(Context context, AlarmManager am, long at, PendingIntent pi) {
+        if (Build.VERSION.SDK_INT >= 21) {
+            try {
+                int flags = Build.VERSION.SDK_INT >= 23
+                        ? PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+                        : PendingIntent.FLAG_UPDATE_CURRENT;
+                Intent show = new Intent(context, MainActivity.class);
+                show.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                PendingIntent showPi = PendingIntent.getActivity(context, REQ_SHOW, show, flags);
+                am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, showPi), pi);
+                return;
+            } catch (Throwable ignored) {
+            }
+        }
         try {
             if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
                 am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);

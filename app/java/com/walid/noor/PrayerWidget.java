@@ -85,43 +85,14 @@ public class PrayerWidget extends AppWidgetProvider {
         }
     }
 
-    /** Ask the system to refresh the widget right after the next prayer begins. */
+    /* v3.12.25: no per-minute alarms. While the phone is in Doze an app may only
+       fire an allow-while-idle alarm once every nine minutes, so a minute tick can
+       never be reliable there and it would eat the quota the adhan needs. The
+       countdown is a Chronometer in the layout, which the launcher ticks itself
+       without waking anything; the rest of the widget refreshes on the platform's
+       30-minute cycle, when a prayer fires, and whenever the app is opened. */
     private static void schedule(Context context, long msToNext) {
-        try {
-            AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
-            if (am == null) return;
-            Intent intent = new Intent(context, PrayerWidget.class).setAction(ACTION_REFRESH);
-            int flags = Build.VERSION.SDK_INT >= 23
-                    ? PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
-                    : PendingIntent.FLAG_UPDATE_CURRENT;
-            PendingIntent pi = PendingIntent.getBroadcast(context, REQ_REFRESH, intent, flags);
-            /* v3.12.24: the per-minute tick has to be an exact wake-up alarm. A plain
-               am.set() is batched by the system and never runs while the phone sleeps,
-               which is why the countdown looked frozen. */
-            try {
-                Intent tick = new Intent(context, PrayerWidget.class).setAction(ACTION_REFRESH);
-                PendingIntent tpi = PendingIntent.getBroadcast(context, 42, tick, flags);
-                long now = System.currentTimeMillis();
-                long nextMinute = now + (60000L - now % 60000L) + 250L;
-                if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
-                    am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, nextMinute, tpi);
-                } else if (Build.VERSION.SDK_INT >= 23) {
-                    am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, nextMinute, tpi);
-                } else {
-                    am.setExact(AlarmManager.RTC_WAKEUP, nextMinute, tpi);
-                }
-            } catch (Throwable ignored) {
-            }
-            long at = System.currentTimeMillis() + Math.max(60000L, msToNext + 5000L);
-            if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
-                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
-            } else if (Build.VERSION.SDK_INT >= 23) {
-                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
-            } else {
-                am.setExact(AlarmManager.RTC_WAKEUP, at, pi);
-            }
-        } catch (Exception ignored) {
-        }
+        // nothing to arm
     }
 
     private static double num(String s, double fallback) {
@@ -235,7 +206,18 @@ public class PrayerWidget extends AppWidgetProvider {
         if (ringId != 0) rv.setImageViewResource(R.id.w_ring, ringId);
 
         // plain text HH:MM, refreshed every minute by an inexact alarm: no seconds, ever
-        rv.setTextViewText(R.id.w_countdown, arDigits ? arabicDigits(hhmmLeft(msToNext)) : hhmmLeft(msToNext));
+        if (Build.VERSION.SDK_INT >= 24) {
+            try {
+                long base = SystemClock.elapsedRealtime() + Math.max(0L, msToNext);
+                rv.setChronometer(R.id.w_countdown, base, "%s", true);
+                rv.setChronometerCountDown(R.id.w_countdown, true);
+            } catch (Throwable ignored) {
+                rv.setTextViewText(R.id.w_countdown, arDigits ? arabicDigits(hhmmLeft(msToNext)) : hhmmLeft(msToNext));
+            }
+        } else {
+            /* below Android 7 a Chronometer cannot count down, so show the plain text */
+            rv.setTextViewText(R.id.w_countdown, arDigits ? arabicDigits(hhmmLeft(msToNext)) : hhmmLeft(msToNext));
+        }
 
         for (int i = 0; i < 6; i++) {
             int color = WHITE;
