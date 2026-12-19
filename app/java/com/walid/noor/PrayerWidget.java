@@ -11,6 +11,7 @@ import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.SystemClock;
+import android.util.Log;
 import android.view.View;
 import android.widget.RemoteViews;
 
@@ -22,6 +23,8 @@ import java.util.TimeZone;
 
 /** Home screen widget: hijri date, countdown ring to the next prayer and the daily times. */
 public class PrayerWidget extends AppWidgetProvider {
+
+    private static final String TAG = "AtharWidget";
 
     public static final String ACTION_REFRESH = "com.walid.noor.WIDGET_REFRESH";
     public static final String PREFS = "athar_widget";
@@ -55,11 +58,16 @@ public class PrayerWidget extends AppWidgetProvider {
             long ms = 1800000L;
             for (int id : ids) {
                 Out out = buildOut(context, bucketOf(manager, id));
+                if (out.views == null) {
+                    Log.e(TAG, "refusing to bind a null RemoteViews for widget " + id);
+                    continue;
+                }
                 manager.updateAppWidget(id, out.views);
                 ms = out.msToNext;
             }
             schedule(context, ms);
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            Log.e(TAG, "widget update failed", e);
         }
     }
 
@@ -77,11 +85,16 @@ public class PrayerWidget extends AppWidgetProvider {
             long ms = 1800000L;
             for (int id : ids) {
                 Out out = buildOut(context, bucketOf(manager, id));
+                if (out.views == null) {
+                    Log.e(TAG, "refusing to bind a null RemoteViews for widget " + id);
+                    continue;
+                }
                 manager.updateAppWidget(id, out.views);
                 ms = out.msToNext;
             }
             schedule(context, ms);
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            Log.e(TAG, "widget update failed", e);
         }
     }
 
@@ -130,6 +143,7 @@ public class PrayerWidget extends AppWidgetProvider {
             return buildOutInner(context, bucket);
         } catch (Throwable e) {
             // never let a bind throw: an empty RemoteViews still loads, a crash shows "Can't load widget"
+            Log.e(TAG, "bind failed for bucket " + bucket, e);
             Out out = new Out();
             try {
                 out.views = new RemoteViews(context.getPackageName(), LAYOUTS[bucket]);
@@ -232,6 +246,51 @@ public class PrayerWidget extends AppWidgetProvider {
         } else {
             rv.setTextViewText(R.id.w_countdown, arDigits ? arabicDigits(hhmmLeft(msToNext)) : hhmmLeft(msToNext));
         }
+
+        for (int i = 0; i < 6; i++) {
+            int color = WHITE;
+            if (i == 1) color = MUTED;
+            if (i == nextIdx) color = GOLD;
+            String name = (i == 1) ? context.getString(R.string.p_sunrise) : prayerName(context, i, friday);
+            rv.setTextViewText(CELL_NAME[i], name);
+            rv.setTextColor(CELL_NAME[i], color);
+            setClock(rv, CELL_TIME[i], CELL_MARK[i], v[i], h12, arDigits, arLang, color);
+        }
+
+        if (bucket >= 1) {
+            rv.setTextViewText(R.id.w_greg, greg(tz, now, arDigits));
+        }
+        if (bucket >= 2) {
+            try {
+                double duhaS = t.sunrise + 20.0 / 60.0;
+                rv.setTextViewText(R.id.w_c7n, context.getString(R.string.p_duha));
+                rv.setTextColor(R.id.w_c7n, WHITE);
+                setClock(rv, R.id.w_c7t, R.id.w_c7m, duhaS, h12, arDigits, arLang, WHITE);
+                rv.setTextViewText(R.id.w_c8n, context.getString(R.string.p_qiyam));
+                rv.setTextColor(R.id.w_c8n, WHITE);
+                Calendar tmr = (Calendar) cal.clone();
+                tmr.add(Calendar.DAY_OF_MONTH, 1);
+                PrayerCalc.Times t2 = PrayerCalc.compute(lat, lng, offset, tmr.get(Calendar.YEAR),
+                        tmr.get(Calendar.MONTH) + 1, tmr.get(Calendar.DAY_OF_MONTH), method, hanafi);
+                double night = (24 + t2.fajr) - v[4];
+                double qiyam = night > 0 ? v[4] + 2 * night / 3 : v[5];
+                setClock(rv, R.id.w_c8t, R.id.w_c8m, qiyam, h12, arDigits, arLang, WHITE);
+            } catch (Throwable ignored) {
+            }
+        }
+
+        Intent open = new Intent(context, MainActivity.class);
+        open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        int flags = Build.VERSION.SDK_INT >= 23
+                ? PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+                : PendingIntent.FLAG_UPDATE_CURRENT;
+        rv.setOnClickPendingIntent(R.id.w_root, PendingIntent.getActivity(context, 1, open, flags));
+
+        /* v3.12.28: this assignment is the bug that killed 3.12.27. Without it
+           buildOutInner returned a null RemoteViews, updateAppWidget got null and the
+           widget never bound at all. Never let it go missing again. */
+        if (rv == null) throw new IllegalStateException("RemoteViews is null");
+        out.views = rv;
         out.msToNext = msToNext;
         return out;
     }
