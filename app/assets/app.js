@@ -274,6 +274,18 @@
 
   /* --------------------------------------------------------------- helpers */
   var AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+  /* v3.12.15: digits follow the interface language until he picks one himself.
+     An explicit choice in settings (digitsSet) always wins. */
+  function syncDigitsToLang() {
+    if (settings.digitsSet) return;
+    var want = S.lang === 'en' ? 'en' : 'ar';
+    if (S.digits !== want) {
+      S.digits = want;
+      settings.digits = want;
+      save('noor.settings', settings);
+    }
+  }
+
   function num(n) {
     n = String(n);
     if (S.digits !== 'ar') return n;
@@ -470,8 +482,8 @@
     return '<section class="card upd-card">' +
       '<div class="upd-top">' +
         '<span class="upd-ico"><svg><use href="#i-update"/></svg></span>' +
-        '<span class="upd-txt"><b>' + esc(t('updTitle', v)) + '</b>' +
-          '<span>' + esc(t('updSub', installedVersion() || '—')) + '</span></span>' +
+        '<span class="upd-txt"><b>' + esc(t('updTitle', num(v))) + '</b>' +
+          '<span>' + esc(t('updSub', num(installedVersion()) || '—')) + '</span></span>' +
         '<button class="upd-x" data-act="upd-close" aria-label="' + esc(t('updLater')) + '"><svg><use href="#i-close"/></svg></button>' +
       '</div>' +
       '<a class="upd-btn" href="' + esc(UPD.apk || UPD.url) + '">' + esc(t('updGet')) + '</a>' +
@@ -486,7 +498,7 @@
     if (info.installed) UPD.installed = info.installed;
     if (info.manual && !updateAvailable()) { toast(t('upToDate')); return; }
     if (S.tab === 'home') renderHome();
-    else toast(t('updTitle', String(UPD.latest).replace(/^v/i, '')));
+    else toast(t('updTitle', num(String(UPD.latest).replace(/^v/i, ''))));
   };
 
   window.__atharNoUpdate = function (info) {
@@ -2594,7 +2606,7 @@
       '<section class="card">' +
         '<button class="plan-row" data-act="check-update" style="width:100%">' +
           '<span><span data-t="updCheck">' + t('updCheck') + '</span>' +
-          '<span class="set-sub" style="display:block">' + esc(t('updVersion', installedVersion() || '—')) + '</span></span>' +
+          '<span class="set-sub" style="display:block">' + esc(t('updVersion', num(installedVersion()) || '—')) + '</span></span>' +
           '<svg><use href="#i-update"/></svg></button>' +
       '</section>' +
       '<section class="card support-settings">' + supportEntry() + '</section>';
@@ -2615,7 +2627,7 @@
     } else if (k === 'date') {
       S.dateMode = v; settings.dateMode = v; save('noor.settings', settings);
     } else if (k === 'digits') {
-      S.digits = v; settings.digits = v; save('noor.settings', settings);
+      S.digits = v; settings.digits = v; settings.digitsSet = true; save('noor.settings', settings);
     } else if (k === 'theme') {
       S.theme = v; settings.theme = v; save('noor.settings', settings); applyTheme();
     } else if (k === 'alpha') {
@@ -2668,6 +2680,7 @@
   }
 
   function applyLang() {
+    syncDigitsToLang();
     document.documentElement.lang = S.lang;
     document.documentElement.dir = S.lang === 'ar' ? 'rtl' : 'ltr';
     $('#appTitle').textContent = 'أثر | Athar';
