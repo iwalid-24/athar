@@ -95,12 +95,21 @@ public class PrayerWidget extends AppWidgetProvider {
                     ? PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
                     : PendingIntent.FLAG_UPDATE_CURRENT;
             PendingIntent pi = PendingIntent.getBroadcast(context, REQ_REFRESH, intent, flags);
-            // minute tick: inexact and not a wakeup, so it costs nothing while the phone sleeps
+            /* v3.12.24: the per-minute tick has to be an exact wake-up alarm. A plain
+               am.set() is batched by the system and never runs while the phone sleeps,
+               which is why the countdown looked frozen. */
             try {
                 Intent tick = new Intent(context, PrayerWidget.class).setAction(ACTION_REFRESH);
                 PendingIntent tpi = PendingIntent.getBroadcast(context, 42, tick, flags);
                 long now = System.currentTimeMillis();
-                am.set(AlarmManager.RTC, now + (60000L - now % 60000L) + 500L, tpi);
+                long nextMinute = now + (60000L - now % 60000L) + 250L;
+                if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
+                    am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, nextMinute, tpi);
+                } else if (Build.VERSION.SDK_INT >= 23) {
+                    am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, nextMinute, tpi);
+                } else {
+                    am.setExact(AlarmManager.RTC_WAKEUP, nextMinute, tpi);
+                }
             } catch (Throwable ignored) {
             }
             long at = System.currentTimeMillis() + Math.max(60000L, msToNext + 5000L);

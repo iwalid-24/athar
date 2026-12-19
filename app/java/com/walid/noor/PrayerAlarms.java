@@ -52,6 +52,8 @@ public class PrayerAlarms extends BroadcastReceiver {
             }
             if (ACTION_PRAYER.equals(action)) {
                 fire(context, intent.getStringExtra(EXTRA_KIND));
+                try { PrayerWidget.updateAll(context); } catch (Throwable ignored) {
+                }
                 reschedule(context);
             }
         } catch (Throwable ignored) {
@@ -95,7 +97,9 @@ public class PrayerAlarms extends BroadcastReceiver {
 
                 if (adhanOn || notifOn) {
                     for (int i = 0; i < v.length; i++) {
-                        long at = dayStart + Math.round(v[i] * 3600000.0);
+                        /* v3.12.24: fire on the minute the app prints (floor), not on the
+                           astronomical second, which read as the adhan being a minute late */
+                        long at = dayStart + (long) Math.floor(v[i] * 60.0) * 60000L;
                         if (at > now + 3000L && at < bestAt) {
                             bestAt = at;
                             bestKind = PRAYER_KEYS[i];
@@ -103,14 +107,14 @@ public class PrayerAlarms extends BroadcastReceiver {
                     }
                 }
                 if (notifOn && remMorning) {
-                    long at = dayStart + Math.round((t.fajr + 0.5) * 3600000.0);
+                    long at = dayStart + (long) Math.floor((t.fajr + 0.5) * 60.0) * 60000L;
                     if (at > now + 3000L && at < bestAt) {
                         bestAt = at;
                         bestKind = "azkar_morning";
                     }
                 }
                 if (notifOn && remEvening) {
-                    long at = dayStart + Math.round((t.maghrib + 0.25) * 3600000.0);
+                    long at = dayStart + (long) Math.floor((t.maghrib + 0.25) * 60.0) * 60000L;
                     if (at > now + 3000L && at < bestAt) {
                         bestAt = at;
                         bestKind = "azkar_evening";
