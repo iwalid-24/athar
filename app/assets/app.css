@@ -377,6 +377,9 @@ html[data-theme="light"] .tap-area .dhikr-label{color:var(--gold)}
 }
 .ctrl:active{background:var(--surface-2)}
 .ctrl svg{width:16px;height:16px}
+/* v3.12.13 — three reset buttons share the row, so the labels stay on one line */
+.sebha-controls .ctrl{font-size:12px;padding:11px 6px;gap:5px;white-space:nowrap}
+.sebha-controls .ctrl svg{width:14px;height:14px}
 .target-seg{display:flex;gap:6px;width:100%;padding:4px;border-radius:14px;background:var(--surface);border:1px solid var(--line-soft)}
 .target-seg button{flex:1;padding:9px;border-radius:10px;font-size:14px;font-weight:500;color:var(--muted)}
 .target-seg button.active{background:var(--surface-3);color:var(--gold);font-weight:700}
@@ -934,6 +937,42 @@ html[data-theme="light"] .tf-ayah{color:var(--gold)}
 .mt-copy-status{z-index:80}
 /* ---------- v3.12.11: adhkar category buttons ---------- */
 .azcat-list{display:flex;flex-direction:column;gap:7px;margin-top:8px}
+
+/* v3.12.13 — drag to reorder: the card follows the finger, the list closes the gap */
+.drag-hint{margin:10px 2px 0;font-size:11.5px;color:var(--muted-2)}
+.drag-handle{flex:0 0 auto;width:24px;height:24px;display:grid;place-items:center;border:0;background:transparent;
+  color:var(--muted-2);padding:0;margin:0;border-radius:7px;touch-action:none;cursor:grab}
+.drag-handle svg{width:15px;height:15px}
+.drag-handle:active{color:var(--gold)}
+.zikr-head .drag-handle{margin-inline-start:auto;margin-inline-end:2px}
+.azcat,.zikr{will-change:transform}
+.drag-live{position:relative;z-index:30;opacity:.99;
+  box-shadow:0 16px 36px rgba(0,0,0,.5);border-color:rgba(217,178,76,.55);background:var(--surface-2)}
+body.dragging{-webkit-user-select:none;user-select:none}
+
+/* v3.12.14 — in-app update notice */
+.upd-card{border-color:rgba(217,178,76,.5);background:linear-gradient(160deg,rgba(217,178,76,.10),var(--surface))}
+.upd-top{display:flex;align-items:center;gap:10px}
+.upd-ico{flex:0 0 auto;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(217,178,76,.16);color:var(--gold)}
+.upd-ico svg{width:17px;height:17px}
+.upd-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.upd-txt b{font-size:13.5px;color:var(--text)}
+.upd-txt span{font-size:11.5px;color:var(--muted-2)}
+.upd-x{flex:0 0 auto;width:26px;height:26px;border:0;background:transparent;color:var(--muted-2);
+  display:grid;place-items:center;padding:0;border-radius:8px}
+.upd-x svg{width:14px;height:14px}
+.upd-btn{display:block;margin-top:10px;text-align:center;padding:10px;border-radius:12px;
+  background:rgba(217,178,76,.16);color:var(--gold);font-weight:800;font-size:13px;text-decoration:none}
+.upd-btn:active{background:rgba(217,178,76,.26)}
+
+/* v3.12.13 — juz separators in the surah list */
+.juz-sep{display:flex;align-items:center;gap:10px;margin:14px 2px 4px}
+.juz-sep:first-child{margin-top:2px}
+.juz-line{flex:1 1 auto;height:1px;background:linear-gradient(90deg,transparent,rgba(217,178,76,.5),transparent)}
+.juz-txt{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.juz-txt b{font-size:12px;font-weight:800;color:var(--gold);letter-spacing:.3px}
+.juz-txt i{font-style:normal;font-size:10px;color:var(--muted-2)}
 .azcat{display:flex;flex-direction:row;align-items:center;gap:10px;width:100%;
   padding:8px 11px;border-radius:14px;text-align:start;
   background:var(--surface-2);border:1px solid var(--gold-line)}

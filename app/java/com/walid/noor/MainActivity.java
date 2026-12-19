@@ -11,6 +11,7 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.AssetFileDescriptor;
 import android.graphics.Color;
@@ -39,8 +40,15 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 public class MainActivity extends Activity {
 
@@ -141,6 +149,150 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "Native");
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
+        checkForUpdate(false);
+    }
+
+    /* -------------------------------------------------- v3.12.14 update notice
+       One GET to the public release API, at most every half hour, on a background
+       thread. Nothing about the user leaves the device. Offline, slow or failing
+       checks stay completely silent. */
+    private static final String UPDATE_API =
+            "https://api.github.com/repos/iwalid-24/athar/releases/latest";
+    private static final long UPDATE_FLOOR_MS = 30L * 60L * 1000L;
+
+    private String appVersionName() {
+        try {
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    private static int[] verParts(String v) {
+        int[] out = new int[]{0, 0, 0};
+        if (v == null) return out;
+        String s = v.trim();
+        if (s.startsWith("v") || s.startsWith("V")) s = s.substring(1);
+        int cut = s.indexOf('-');
+        if (cut > 0) s = s.substring(0, cut);
+        String[] p = s.split("\\.");
+        for (int i = 0; i < 3 && i < p.length; i++) {
+            try {
+                out[i] = Integer.parseInt(p[i].replaceAll("[^0-9]", ""));
+            } catch (Exception e) {
+                out[i] = 0;
+            }
+        }
+        return out;
+    }
+
+    private static boolean isNewer(String latest, String installed) {
+        int[] a = verParts(latest), b = verParts(installed);
+        for (int i = 0; i < 3; i++) {
+            if (a[i] != b[i]) return a[i] > b[i];
+        }
+        return false;
+    }
+
+    private void emitUpdate(final JSONObject info) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    web.evaluateJavascript("window.__atharUpdate && window.__atharUpdate("
+                            + info.toString() + ")", null);
+                } catch (Exception ignored) {
+                }
+            }
+        });
+    }
+
+    private void emitUpToDate(String installed) {
+        try {
+            JSONObject o = new JSONObject();
+            o.put("installed", installed);
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        web.evaluateJavascript("window.__atharNoUpdate && window.__atharNoUpdate({installed:"
+                                + JSONObject.quote(installed) + "})", null);
+                    } catch (Exception ignored) {
+                    }
+                }
+            });
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void checkForUpdate(final boolean manual) {
+        final String installed = appVersionName();
+        final SharedPreferences sp = getSharedPreferences("athar.update", MODE_PRIVATE);
+        String cachedLatest = sp.getString("latest", null);
+        if (!manual && cachedLatest != null && isNewer(cachedLatest, installed)) {
+            try {
+                JSONObject o = new JSONObject();
+                o.put("latest", cachedLatest);
+                o.put("url", sp.getString("url", ""));
+                o.put("apk", sp.getString("apk", ""));
+                o.put("installed", installed);
+                o.put("manual", false);
+                emitUpdate(o);
+            } catch (Exception ignored) {
+            }
+        }
+        if (!manual && System.currentTimeMillis() - sp.getLong("lastCheck", 0) < UPDATE_FLOOR_MS) {
+            return;
+        }
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                HttpURLConnection c = null;
+                try {
+                    c = (HttpURLConnection) new URL(UPDATE_API).openConnection();
+                    c.setConnectTimeout(8000);
+                    c.setReadTimeout(8000);
+                    c.setRequestProperty("Accept", "application/vnd.github+json");
+                    c.setRequestProperty("User-Agent", "Athar-Android");
+                    if (c.getResponseCode() != 200) {
+                        if (manual) emitUpToDate(installed);
+                        return;
+                    }
+                    StringBuilder sb = new StringBuilder();
+                    BufferedReader r = new BufferedReader(
+                            new InputStreamReader(c.getInputStream(), "UTF-8"));
+                    String line;
+                    while ((line = r.readLine()) != null) sb.append(line);
+                    r.close();
+                    JSONObject o = new JSONObject(sb.toString());
+                    String tag = o.optString("tag_name", "");
+                    String url = o.optString("html_url", "");
+                    String apk = url;
+                    JSONArray assets = o.optJSONArray("assets");
+                    if (assets != null && assets.length() > 0) {
+                        apk = assets.getJSONObject(0).optString("browser_download_url", url);
+                    }
+                    sp.edit().putLong("lastCheck", System.currentTimeMillis())
+                            .putString("latest", tag).putString("url", url)
+                            .putString("apk", apk).apply();
+                    if (isNewer(tag, installed)) {
+                        JSONObject out = new JSONObject();
+                        out.put("latest", tag);
+                        out.put("url", url);
+                        out.put("apk", apk);
+                        out.put("installed", installed);
+                        out.put("manual", manual);
+                        emitUpdate(out);
+                    } else if (manual) {
+                        emitUpToDate(installed);
+                    }
+                } catch (Exception e) {
+                    if (manual) emitUpToDate(installed);
+                } finally {
+                    if (c != null) c.disconnect();
+                }
+            }
+        }).start();
     }
 
     private boolean hasPermission(String perm) {
@@ -384,6 +536,16 @@ public class MainActivity extends Activity {
     public class Bridge {
 
         @JavascriptInterface
+        public String appVersion() {
+            return appVersionName();
+        }
+
+        @JavascriptInterface
+        public void checkUpdate() {
+            checkForUpdate(true);
+        }
+
+        @JavascriptInterface
         public void setTheme(final boolean dark) {
             applySystemBars(dark);
         }
@@ -475,7 +637,6 @@ public class MainActivity extends Activity {
         public void startQibla() {
             startQiblaSensors();
         }
-
         @JavascriptInterface
         public void stopQibla() {
             stopQiblaSensors();

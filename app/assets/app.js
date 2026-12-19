@@ -19,6 +19,9 @@
       progressOf: 'تم {0} من {1}', azkarDone: 'أتممت أذكار {0} — تقبّل الله',
       azcatMorningEvening: 'أذكار الصباح والمساء', azcatItems: '{0} ذكر', azcatSections: '{0} مواضع',
       azcatBack: 'الأذكار', azcatHint: 'اختر نوع الأذكار',
+      dragHint: 'اضغط مطوّلًا على أي ذكر واسحبه لترتيبه', dragHandle: 'اسحب للترتيب', juzFrom: 'من سورة {0} · آية {1}',
+      updTitle: 'نسخة جديدة {0} متاحة', updSub: 'أنت على {0} — اضغط للتحميل', updGet: 'تحميل النسخة الجديدة',
+      updLater: 'لاحقًا', upToDate: 'أنت على أحدث نسخة', updCheck: 'تحقق من التحديث', updVersion: 'الإصدار {0}', updChecking: 'جارٍ التحقق…',
       dhikrPick: 'اختر الذكر', target: 'الهدف', reset: 'تصفير', resetDone: 'تم تصفير العداد',
       cycleDone: 'أكملت {0} مرة — تقبّل الله',
       today: 'اليوم', cycles: 'الدورات', total: 'الإجمالي', times: 'مرة',
@@ -44,6 +47,7 @@
       sWidget: 'شفافية الودجت', sWidgetDigits: 'أرقام الودجت', h12: '١٢ ساعة', h24: '٢٤ ساعة', hijri: 'هجري', gregorian: 'ميلادي',
       arDigits: 'عربية', enDigits: 'إنجليزية', darkMode: 'ليلي', lightMode: 'نهاري',
       alphaOn: 'معتم', alphaLight: 'خفيف', alphaMid: 'متوسط', alphaClear: 'شفاف', resetToday: 'تصفير اليوم', resetTodayDone: 'تم تصفير تسبيحات اليوم',
+      resetTotal: 'تصفير الإجمالي', resetTotalDone: 'تم تصفير الإجمالي',
       muezzin: 'صوت الأذان', adhanMakkah: 'أذان الحرم المكي', adhanMadinah: 'أذان الحرم المدني', adhanQatami: 'أذان ناصر القطامي',
       playAdhan: 'تجربة الأذان', stopAdhan: 'إيقاف الأذان', adhanPlaying: 'الأذان يعمل الآن',
       adhanNote: 'الأذان يعمل والتطبيق مفتوح. اختَر الصوت من القائمة.',
@@ -115,6 +119,9 @@
       progressOf: '{0} of {1} done', azkarDone: 'You finished {0} azkar — may Allah accept',
       azcatMorningEvening: 'Morning and evening azkar', azcatItems: '{0} adhkar', azcatSections: '{0} occasions',
       azcatBack: 'Azkar', azcatHint: 'Choose a category',
+      dragHint: 'Press and hold any item, then drag it to reorder', dragHandle: 'Drag to reorder', juzFrom: 'From {0}, ayah {1}',
+      updTitle: 'Version {0} is available', updSub: 'You are on {0} — tap to download', updGet: 'Download the update',
+      updLater: 'Later', upToDate: 'You are up to date', updCheck: 'Check for updates', updVersion: 'Version {0}', updChecking: 'Checking…',
       dhikrPick: 'Choose dhikr', target: 'Target', reset: 'Reset', resetDone: 'Counter reset',
       cycleDone: 'Completed {0} — may Allah accept',
       today: 'Today', cycles: 'Cycles', total: 'Total', times: 'times',
@@ -139,6 +146,7 @@
       sWidget: 'Widget transparency', sWidgetDigits: 'Widget digits', h12: '12-hour', h24: '24-hour', hijri: 'Hijri', gregorian: 'Gregorian',
       arDigits: 'Arabic', enDigits: 'English', darkMode: 'Night', lightMode: 'Day',
       alphaOn: 'Solid', alphaLight: 'Light', alphaMid: 'Medium', alphaClear: 'Clear', resetToday: 'Reset today', resetTodayDone: 'Today\'s count reset',
+      resetTotal: 'Reset total', resetTotalDone: 'Total reset',
       muezzin: 'Adhan sound', adhanMakkah: 'Makkah Haram adhan', adhanMadinah: 'Madinah Haram adhan', adhanQatami: 'Nasser Al-Qatami adhan',
       playAdhan: 'Preview adhan', stopAdhan: 'Stop adhan', adhanPlaying: 'Adhan playing',
       adhanNote: 'The adhan plays while the app is open. Pick a sound below.',
@@ -427,6 +435,65 @@
     return out;
   }
 
+  /* ---------------------------------------------------- update notice (3.12.14)
+     The native side does one GET to the published release and calls back here. */
+  var UPD = { latest: '', url: '', apk: '', installed: '' };
+
+  function verParts(v) {
+    var out = [0, 0, 0];
+    if (!v) return out;
+    var s = String(v).trim().replace(/^v/i, '');
+    var cut = s.indexOf('-');
+    if (cut > 0) s = s.slice(0, cut);
+    var p = s.split('.');
+    for (var i = 0; i < 3 && i < p.length; i++) out[i] = parseInt(p[i].replace(/[^0-9]/g, ''), 10) || 0;
+    return out;
+  }
+
+  function verNewer(a, b) {
+    var x = verParts(a), y = verParts(b);
+    for (var i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i];
+    return false;
+  }
+
+  function installedVersion() {
+    try { if (NATIVE && NATIVE.appVersion) return NATIVE.appVersion() || ''; } catch (e) {}
+    return UPD.installed || '';
+  }
+
+  function updateAvailable() { return !!(UPD.latest && verNewer(UPD.latest, installedVersion())); }
+
+  function updateBannerHTML() {
+    if (!updateAvailable()) return '';
+    if (load('noor.update.dismissed', '') === String(UPD.latest)) return '';
+    var v = String(UPD.latest).replace(/^v/i, '');
+    return '<section class="card upd-card">' +
+      '<div class="upd-top">' +
+        '<span class="upd-ico"><svg><use href="#i-update"/></svg></span>' +
+        '<span class="upd-txt"><b>' + esc(t('updTitle', v)) + '</b>' +
+          '<span>' + esc(t('updSub', installedVersion() || '—')) + '</span></span>' +
+        '<button class="upd-x" data-act="upd-close" aria-label="' + esc(t('updLater')) + '"><svg><use href="#i-close"/></svg></button>' +
+      '</div>' +
+      '<a class="upd-btn" href="' + esc(UPD.apk || UPD.url) + '">' + esc(t('updGet')) + '</a>' +
+    '</section>';
+  }
+
+  window.__atharUpdate = function (info) {
+    if (!info) return;
+    UPD.latest = info.latest || '';
+    UPD.url = info.url || '';
+    UPD.apk = info.apk || info.url || '';
+    if (info.installed) UPD.installed = info.installed;
+    if (info.manual && !updateAvailable()) { toast(t('upToDate')); return; }
+    if (S.tab === 'home') renderHome();
+    else toast(t('updTitle', String(UPD.latest).replace(/^v/i, '')));
+  };
+
+  window.__atharNoUpdate = function (info) {
+    if (info && info.installed) UPD.installed = info.installed;
+    toast(t('upToDate'));
+  };
+
   function renderHome() {
     S.surah = null;
     view.onscroll = null;
@@ -479,6 +546,7 @@
     }
 
     var html = '<div class="page">' +
+      updateBannerHTML() +
       '<section class="hero">' +
         '<div class="hero-top">' +
           '<button class="city-chip" data-act="city"><svg><use href="#i-loc"/></svg>' + esc(cityName()) + '<svg class="chev"><use href="#i-chevron"/></svg></button>' +
@@ -887,6 +955,41 @@
       '<span class="mk-go"><svg><use href="#i-chevron"/></svg></span></button>';
   }
 
+  /* v3.12.13: juz boundaries come from the shipped mushaf layout itself — the
+     first page of each juz and the ayah it opens with. Nothing hard-coded. */
+  var JUZ_STARTS = null;
+  function juzStarts() {
+    if (JUZ_STARTS) return JUZ_STARTS;
+    var out = [], seen = {};
+    for (var i = 0; i < MUSHAF.pages.length; i++) {
+      var pg = MUSHAF.pages[i], j = pg.j;
+      if (!j || seen[j]) continue;
+      seen[j] = 1;
+      var a = String(pg.a || '').split(':');
+      out.push({ juz: +j, surah: +a[0], ayah: +a[1] });
+    }
+    out.sort(function (x, y) { return x.juz - y.juz; });
+    JUZ_STARTS = out;
+    return out;
+  }
+
+  var JUZ_ORD_AR = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر',
+    'الحادي عشر', 'الثاني عشر', 'الثالث عشر', 'الرابع عشر', 'الخامس عشر', 'السادس عشر', 'السابع عشر', 'الثامن عشر', 'التاسع عشر', 'العشرون',
+    'الحادي والعشرون', 'الثاني والعشرون', 'الثالث والعشرون', 'الرابع والعشرون', 'الخامس والعشرون', 'السادس والعشرون',
+    'السابع والعشرون', 'الثامن والعشرون', 'التاسع والعشرون', 'الثلاثون'];
+
+  function juzSepHTML(j) {
+    var s = QURAN.surahs[j.surah - 1];
+    if (!s) return '';
+    var name = esc(S.lang === 'ar' ? s.name : s.tname);
+    var label = S.lang === 'ar' ? t('juzWord') + ' ' + (JUZ_ORD_AR[j.juz - 1] || num(j.juz))
+                               : t('juzWord') + ' ' + num(j.juz);
+    return '<div class="juz-sep" data-juz="' + j.juz + '">' +
+      '<span class="juz-line"></span>' +
+      '<span class="juz-txt"><b>' + esc(label) + '</b><i>' + t('juzFrom', name, num(j.ayah)) + '</i></span>' +
+      '<span class="juz-line"></span></div>';
+  }
+
   function renderQuranIndex() {
     S.surah = null;
     view.onscroll = null;
@@ -906,7 +1009,12 @@
       '<div id="qresults"></div>' +
       '<div id="qdefault">' +
         '<div class="section-title">' + t('tabQuran') + '</div><div class="surah-list" id="slist">';
-    for (var i = 0; i < QURAN.surahs.length; i++) html += surahRow(QURAN.surahs[i]);
+    var jstarts = juzStarts(), ji = 0;
+    for (var i = 0; i < QURAN.surahs.length; i++) {
+      var su = QURAN.surahs[i];
+      while (ji < jstarts.length && jstarts[ji].surah === su.id) { html += juzSepHTML(jstarts[ji]); ji++; }
+      html += surahRow(su);
+    }
     html += '</div><p class="source-note">' + t('quranNote') + '</p></div></div>';
     view.innerHTML = html;
     setFab(reciterFab());
@@ -1337,7 +1445,11 @@
     audioEl = new Audio();
     audioEl.preload = 'none';
     audioEl.addEventListener('timeupdate', updatePlayer);
-    audioEl.addEventListener('ended', function () { A.playing = false; syncPlayerIcons(); });
+    /* v3.12.13: a surah that finishes rolls straight into the next one */
+    audioEl.addEventListener('ended', function () {
+      A.playing = false; syncPlayerIcons();
+      if (A.surah && A.surah < QURAN.surahs.length) playSurah(A.surah + 1);
+    });
     audioEl.addEventListener('pause', function () { A.playing = false; syncPlayerIcons(); });
     audioEl.addEventListener('play', function () { A.playing = true; syncPlayerIcons(); });
     audioEl.addEventListener('error', function () {
@@ -1622,6 +1734,144 @@
     view.scrollTop = 0;
   }
 
+  /* ------------------------------------------------ drag to reorder (3.12.13) */
+  function orderKey(k) { return 'noor.order.' + k; }
+  function savedOrder(k) { var v = load(orderKey(k), null); return (v && v.length) ? v : []; }
+
+  function sortByIds(items, ids, idOf) {
+    if (!ids || !ids.length) return items;
+    var pos = {};
+    for (var i = 0; i < ids.length; i++) pos[String(ids[i])] = i;
+    return items.slice().sort(function (a, b) {
+      var pa = pos[String(idOf(a))], pb = pos[String(idOf(b))];
+      if (pa == null && pb == null) return 0;
+      if (pa == null) return 1;
+      if (pb == null) return -1;
+      return pa - pb;
+    });
+  }
+
+  function persistOrder(container, k, attr) {
+    var ids = [];
+    for (var i = 0; i < container.children.length; i++) {
+      var c = container.children[i];
+      if (c.getAttribute && c.getAttribute(attr) != null) ids.push(c.getAttribute(attr));
+    }
+    save(orderKey(k), ids);
+  }
+
+  /* Long-press (or the grip handle) picks an item up; the list makes room for it
+     with a short FLIP transition, so nothing jumps. Order is saved on drop. */
+  function enableDragSort(container, k, attr) {
+    if (!container || container.dataset.dragOn) return;
+    container.dataset.dragOn = '1';
+    var byHandle = container.hasAttribute('data-drag-handle');
+    var drag = null, holdTimer = null, startY = 0, suppress = 0;
+
+    function items() {
+      var out = [];
+      for (var i = 0; i < container.children.length; i++) {
+        var c = container.children[i];
+        if (c.getAttribute && c.getAttribute(attr) != null) out.push(c);
+      }
+      return out;
+    }
+
+    function begin(el, y) {
+      drag = { el: el };
+      startY = y;
+      el.classList.add('drag-live');
+      container.style.touchAction = 'none';
+      document.body.classList.add('dragging');
+      suppress = 1;
+      vibrate(15);
+    }
+
+    function move(y) {
+      if (!drag) return;
+      var el = drag.el;
+      el.style.transform = 'translateY(' + (y - startY) + 'px)';
+      var list = items();
+      var idx = list.indexOf(el);
+      if (idx < 0) return;
+      var r = el.getBoundingClientRect();
+      var center = r.top + r.height / 2;
+      var target = null, after = false;
+      for (var i = 0; i < list.length; i++) {
+        if (list[i] === el) continue;
+        var sr = list[i].getBoundingClientRect();
+        var sc = sr.top + sr.height / 2;
+        if (i > idx && center > sc) { target = list[i]; after = true; break; }
+        if (i < idx && center < sc) { target = list[i]; after = false; break; }
+      }
+      if (!target) return;
+      var others = list.filter(function (x) { return x !== el; });
+      var first = others.map(function (x) { return x.getBoundingClientRect().top; });
+      var topBefore = el.getBoundingClientRect().top;
+      container.insertBefore(el, after ? target.nextSibling : target);
+      var topAfter = el.getBoundingClientRect().top;
+      startY += (topAfter - topBefore);
+      el.style.transform = 'translateY(' + (y - startY) + 'px)';
+      others.forEach(function (x, i2) {
+        var d = first[i2] - x.getBoundingClientRect().top;
+        if (!d) return;
+        x.style.transition = 'none';
+        x.style.transform = 'translateY(' + d + 'px)';
+        requestAnimationFrame(function () {
+          x.style.transition = 'transform .19s cubic-bezier(.2,.85,.2,1)';
+          x.style.transform = '';
+        });
+      });
+    }
+
+    function end() {
+      if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+      if (!drag) return;
+      var el = drag.el;
+      drag = null;
+      el.style.transition = 'transform .16s cubic-bezier(.2,.85,.2,1)';
+      el.style.transform = '';
+      el.classList.remove('drag-live');
+      container.style.touchAction = '';
+      document.body.classList.remove('dragging');
+      setTimeout(function () {
+        el.style.transition = '';
+        suppress = 0;
+      }, 180);
+      persistOrder(container, k, attr);
+    }
+
+    container.addEventListener('pointerdown', function (e) {
+      if (e.button && e.button !== 0) return;
+      var el = e.target.closest('[' + attr + ']');
+      if (!el || el.parentNode !== container) return;
+      if (byHandle && !e.target.closest('.drag-handle')) return;
+      var y = e.clientY;
+      if (byHandle) { begin(el, y); try { container.setPointerCapture(e.pointerId); } catch (err) {} return; }
+      holdTimer = setTimeout(function () {
+        holdTimer = null;
+        begin(el, y);
+        try { container.setPointerCapture(e.pointerId); } catch (err) {}
+      }, 320);
+    });
+
+    container.addEventListener('pointermove', function (e) {
+      if (holdTimer) {
+        if (Math.abs(e.clientY - startY) > 9) { clearTimeout(holdTimer); holdTimer = null; }
+        return;
+      }
+      if (!drag) return;
+      if (e.cancelable) e.preventDefault();
+      move(e.clientY);
+    }, { passive: false });
+
+    container.addEventListener('pointerup', end);
+    container.addEventListener('pointercancel', end);
+    container.addEventListener('click', function (e) {
+      if (suppress) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
+  }
+
   /* ------------------------------------------------------------------ azkar */
   function azkarList() { return S.azkarTab === 'morning' ? AZKAR.morning : AZKAR.evening; }
 
@@ -1651,26 +1901,31 @@
   function renderAzkarMenu() {
     S.surah = null;
     view.onscroll = null;
-    var cards = '<button class="azcat" data-azcat="morning-evening">' +
+    var cardList = [];
+    cardList.push({ id: 'morning-evening', html: '<button class="azcat" data-azcat="morning-evening">' +
         '<span class="azcat-ico"><svg><use href="#i-sun"/></svg></span>' +
         '<span class="azcat-main"><span class="azcat-name">' + esc(t('azcatMorningEvening')) + '</span>' +
           '<span class="azcat-meta">' + esc(t('azcatItems', num(AZKAR.morning.length + AZKAR.evening.length))) + '</span></span>' +
-        '<span class="azcat-go"><svg><use href="#i-chevron"/></svg></span></button>';
+        '<span class="azcat-go"><svg><use href="#i-chevron"/></svg></span></button>' });
     for (var i = 0; i < AZX.cats.length; i++) {
       var c = AZX.cats[i];
-      cards += '<button class="azcat" data-azcat="' + c.id + '">' +
+      cardList.push({ id: c.id, html: '<button class="azcat" data-azcat="' + c.id + '">' +
         '<span class="azcat-ico"><svg><use href="#i-azkar"/></svg></span>' +
         '<span class="azcat-main"><span class="azcat-name">' + esc(S.lang === 'ar' ? c.ar : c.en) + '</span>' +
           '<span class="azcat-meta">' + esc(t('azcatItems', num(azcatItems(c)))) +
           (c.sections.length > 1 ? ' · ' + esc(t('azcatSections', num(c.sections.length))) : '') + '</span></span>' +
-        '<span class="azcat-go"><svg><use href="#i-chevron"/></svg></span></button>';
+        '<span class="azcat-go"><svg><use href="#i-chevron"/></svg></span></button>' });
     }
+    cardList = sortByIds(cardList, savedOrder('azcat'), function (x) { return x.id; });
+    var cards = cardList.map(function (x) { return x.html; }).join('');
     view.innerHTML = '<div class="page">' +
       '<div class="section-title">' + esc(t('tabAzkar')) + '</div>' +
       '<p class="note azcat-hint">' + esc(t('azcatHint')) + '</p>' +
+      '<p class="note drag-hint">' + esc(t('dragHint')) + '</p>' +
       '<div class="azcat-list">' + cards + '</div>' +
       '<p class="source-note">' + esc(t('azkarNote')) + '</p></div>';
     view.scrollTop = 0;
+    enableDragSort(view.querySelector('.azcat-list'), 'azcat', 'data-azcat');
   }
 
   function renderAzkarCat(id) {
@@ -1703,7 +1958,7 @@
     if (S.azkarCat !== 'morning-evening') return renderAzkarCat(S.azkarCat);
     S.surah = null;
     view.onscroll = null;
-    var list = azkarList();
+    var list = sortByIds(azkarList(), savedOrder('azkar-' + S.azkarTab), function (z) { return z.order; });
     var counts = azkarState.counts;
     var doneCount = list.filter(function (z) { return (counts[z.order] || 0) >= z.count; }).length;
     var pct = list.length ? Math.round(doneCount / list.length * 100) : 0;
@@ -1732,6 +1987,7 @@
       html += '<article class="zikr' + (done ? ' done' : '') + '" data-z="' + z.order + '">' +
         '<div class="zikr-head">' +
           '<span class="zikr-tag">' + (S.azkarTab === 'morning' ? t('morning') : t('evening')) + ' · ' + num(i + 1) + '</span>' +
+          '<button class="drag-handle" aria-label="' + esc(t('dragHandle')) + '"><svg><use href="#i-grip"/></svg></button>' +
           '<span class="repeat-chip">×' + num(z.count) + '</span>' +
         '</div>' +
         '<p class="zikr-text">' + esc(z.ar) + '</p>' +
@@ -1749,6 +2005,8 @@
     html += '<p class="source-note">' + t('azkarNote') + '</p></div>';
     view.innerHTML = html;
     view.scrollTop = 0;
+    var zpage = view.querySelector('.page');
+    if (zpage) { zpage.setAttribute('data-drag-handle', '1'); enableDragSort(zpage, 'azkar-' + S.azkarTab, 'data-z'); }
   }
 
   function azkarProgress() {
@@ -1844,6 +2102,7 @@
       '<div class="sebha-controls" style="margin-top:8px">' +
         '<button class="ctrl" id="resetBtn"><svg><use href="#i-reset"/></svg>' + t('reset') + '</button>' +
         '<button class="ctrl" id="resetTodayBtn"><svg><use href="#i-reset"/></svg>' + t('resetToday') + '</button>' +
+        '<button class="ctrl" id="resetTotalBtn"><svg><use href="#i-reset"/></svg>' + t('resetTotal') + '</button>' +
       '</div>' +
     '</div>';
     view.innerHTML = html;
@@ -2303,10 +2562,10 @@
     }).join('') + '</div>';
   }
 
-  function renderSettings() {
-    S.surah = null;
-    view.onscroll = null;
-    var html = '<div class="page">' +
+  /* v3.12.13: the settings page is gone. The same controls live in a bottom
+     sheet opened from the header button that replaced the language button. */
+  function settingsSheetBody() {
+    return '' +
       '<section class="card">' +
         '<div class="set-row"><div><div class="set-label" data-t="sLang">' + t('sLang') + '</div></div>' +
           seg('lang', S.lang, [['ar', 'العربية'], ['en', 'English']]) + '</div>' +
@@ -2332,15 +2591,25 @@
           '<span><span data-t="sPrayer">' + t('sPrayer') + '</span><span class="set-sub" style="display:block" data-t="sPrayerSub">' + t('sPrayerSub') + '</span></span>' +
           '<svg><use href="#i-chevron"/></svg></button>' +
       '</section>' +
-      '<section class="card support-settings">' + supportEntry() + '</section>' +
-    '</div>';
-    view.innerHTML = html;
-    view.scrollTop = 0;
+      '<section class="card">' +
+        '<button class="plan-row" data-act="check-update" style="width:100%">' +
+          '<span><span data-t="updCheck">' + t('updCheck') + '</span>' +
+          '<span class="set-sub" style="display:block">' + esc(t('updVersion', installedVersion() || '—')) + '</span></span>' +
+          '<svg><use href="#i-update"/></svg></button>' +
+      '</section>' +
+      '<section class="card support-settings">' + supportEntry() + '</section>';
+  }
+
+  function openSettingsSheet() {
+    openSheet(sheetHead(t('settings')) + settingsSheetBody());
   }
 
   function applySetting(k, v) {
     if (k === 'lang') {
-      if (v !== S.lang) { S.lang = v; settings.lang = v; save('noor.settings', settings); applyLang(); }
+      if (v !== S.lang) {
+        S.lang = v; settings.lang = v; save('noor.settings', settings); applyLang();
+        if ($('#sheetWrap') && $('#sheetWrap').classList.contains('open')) openSettingsSheet();
+      }
     } else if (k === 'clock') {
       S.clock = v; settings.clock = v; save('noor.settings', settings);
     } else if (k === 'date') {
@@ -2408,8 +2677,9 @@
 
   /* ----------------------------------------------------------------- router */
   function go(hash) {
-    if (location.hash === hash) route();
-    else location.hash = hash;
+    /* v3.12.13: tapping the tab you are already on does nothing — no reload */
+    if (location.hash === hash) return;
+    location.hash = hash;
   }
 
   function route() {
@@ -2423,7 +2693,7 @@
     var h = location.hash || '#/home';
     var parts = h.replace(/^#\/?/, '').split('/');
     var tab = parts[0] || 'home';
-    if (['home', 'quran', 'adhan', 'azkar', 'sebha', 'settings'].indexOf(tab) === -1) tab = 'home';
+    if (['home', 'quran', 'adhan', 'azkar', 'sebha'].indexOf(tab) === -1) tab = 'home';
     S.tab = tab;
     renderTabs();
     if (tab === 'home') { renderHome(); return; }
@@ -2443,7 +2713,6 @@
     }
     if (tab === 'adhan') { renderAdhan(); return; }
     if (tab === 'azkar') { S.azkarCat = parts[1] || ''; renderAzkar(); return; }
-    if (tab === 'settings') { renderSettings(); return; }
     renderSebha();
   }
 
@@ -2453,7 +2722,7 @@
       '[data-surah],[data-tab],[data-az],[data-zap],[data-zmore],[data-ph],[data-tg],[data-act],' +
       '[data-azcat],[data-azback],' +
       '[data-city],[data-method],[data-asr],[data-plan],[data-reciter],[data-play],[data-adhan-key],' +
-      '[data-lang],[data-set],[data-a],[data-open-ayah],[data-del-dhikr],[data-close],[data-tfclose],#resetBtn,#resetTodayBtn,#tapArea'
+      '[data-lang],[data-set],[data-a],[data-open-ayah],[data-del-dhikr],[data-close],[data-tfclose],#resetBtn,#resetTodayBtn,#resetTotalBtn,#tapArea'
     ) : null;
     if (!el) return;
 
@@ -2501,6 +2770,17 @@
       if (act === 'ayah-tafsir') {
         var kk = (el.getAttribute('data-key') || '').split(':');
         openTafsir(+kk[0], +kk[1]);
+        return;
+      }
+      if (act === 'upd-close') {
+        save('noor.update.dismissed', String(UPD.latest));
+        var uc = document.querySelector('.upd-card');
+        if (uc) uc.remove();
+        return;
+      }
+      if (act === 'check-update') {
+        if (NATIVE && NATIVE.checkUpdate) { toast(t('updChecking')); NATIVE.checkUpdate(); }
+        else toast(t('upToDate'));
         return;
       }
       if (act === 'support-app') { openSupport(); return; }
@@ -2670,6 +2950,14 @@
       vibrate(25);
       return;
     }
+    if (el.id === 'resetTotalBtn') {
+      sebha.lifetime = 0;
+      save('noor.sebha', sebha);
+      applySebha();
+      toast(t('resetTotalDone'));
+      vibrate(25);
+      return;
+    }
     if (el.id === 'resetBtn') {
       sebha.count = 0;
       sebha.cycles = 0;
@@ -2730,8 +3018,8 @@
     refreshAudioList();
   });
 
-  $('#btnLang').addEventListener('click', function () {
-    openLang();
+  $('#btnSettings').addEventListener('click', function () {
+    openSettingsSheet();
   });
   $('#btnQibla').addEventListener('click', function () {
     openQibla();
