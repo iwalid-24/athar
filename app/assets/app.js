@@ -2888,7 +2888,7 @@
   function openSettingsSheet() {
     /* v3.12.21: settings appears in one frame — the slide plus the blurred
        backdrop is what showed as a blink on his phone */
-    openSheet(sheetHead(t('settings')) + settingsSheetBody(), true);
+    openSheet(sheetHead(t('settings')) + settingsSheetBody());
   }
 
   /* v3.12.17: the share banner sits at the very bottom of settings */
