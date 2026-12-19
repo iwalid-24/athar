@@ -160,6 +160,8 @@ public class MainActivity extends Activity {
        checks stay completely silent. */
     private static final String UPDATE_API =
             "https://api.github.com/repos/iwalid-24/athar/releases/latest";
+    private static final String UPDATE_LIST_API =
+            "https://api.github.com/repos/iwalid-24/athar/releases?per_page=1";
     private static final long UPDATE_FLOOR_MS = 30L * 60L * 1000L;
 
     private String appVersionName() {
@@ -209,7 +211,8 @@ public class MainActivity extends Activity {
         });
     }
 
-    private void emitUpToDate(final String installed, final boolean manual) {
+    private void emitCheckDone(final String installed, final boolean manual,
+                              final String tag, final String error) {
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
@@ -217,12 +220,54 @@ public class MainActivity extends Activity {
                     JSONObject o = new JSONObject();
                     o.put("installed", installed);
                     o.put("manual", manual);
+                    if (tag != null) o.put("latest", tag);
+                    if (error != null) o.put("error", error);
                     web.evaluateJavascript("window.__atharNoUpdate && window.__atharNoUpdate("
                             + o.toString() + ")", null);
                 } catch (Exception ignored) {
                 }
             }
         });
+    }
+
+    /* v3.12.22: fetch the release without any cache in the way, and fall back to the
+       releases list (cached separately by GitHub) if the latest endpoint is stale or
+       refuses. Returns null only when neither answered. */
+    private JSONObject fetchRelease() {
+        String[] urls = new String[]{UPDATE_API, UPDATE_LIST_API};
+        for (int i = 0; i < urls.length; i++) {
+            HttpURLConnection c = null;
+            try {
+                String u = urls[i] + (urls[i].indexOf('?') >= 0 ? "&" : "?")
+                        + "t=" + System.currentTimeMillis();
+                c = (HttpURLConnection) new URL(u).openConnection();
+                c.setConnectTimeout(8000);
+                c.setReadTimeout(8000);
+                c.setUseCaches(false);
+                c.setRequestProperty("Cache-Control", "no-cache, no-store");
+                c.setRequestProperty("Pragma", "no-cache");
+                c.setRequestProperty("Accept", "application/vnd.github+json");
+                c.setRequestProperty("User-Agent", "Athar-Android");
+                if (c.getResponseCode() != 200) continue;
+                StringBuilder sb = new StringBuilder();
+                BufferedReader r = new BufferedReader(
+                        new InputStreamReader(c.getInputStream(), "UTF-8"));
+                String line;
+                while ((line = r.readLine()) != null) sb.append(line);
+                r.close();
+                String body = sb.toString().trim();
+                if (body.startsWith("[")) {
+                    JSONArray arr = new JSONArray(body);
+                    if (arr.length() > 0) return arr.getJSONObject(0);
+                } else if (body.length() > 1) {
+                    return new JSONObject(body);
+                }
+            } catch (Exception ignored) {
+            } finally {
+                if (c != null) c.disconnect();
+            }
+        }
+        return null;
     }
 
     private void checkForUpdate(final boolean manual) {
@@ -247,30 +292,22 @@ public class MainActivity extends Activity {
         new Thread(new Runnable() {
             @Override
             public void run() {
-                HttpURLConnection c = null;
+                JSONObject o = fetchRelease();
+                if (o == null) {
+                    if (manual) emitCheckDone(installed, true, null, "network");
+                    return;
+                }
                 try {
-                    c = (HttpURLConnection) new URL(UPDATE_API).openConnection();
-                    c.setConnectTimeout(8000);
-                    c.setReadTimeout(8000);
-                    c.setRequestProperty("Accept", "application/vnd.github+json");
-                    c.setRequestProperty("User-Agent", "Athar-Android");
-                    if (c.getResponseCode() != 200) {
-                        if (manual) emitUpToDate(installed, manual);
-                        return;
-                    }
-                    StringBuilder sb = new StringBuilder();
-                    BufferedReader r = new BufferedReader(
-                            new InputStreamReader(c.getInputStream(), "UTF-8"));
-                    String line;
-                    while ((line = r.readLine()) != null) sb.append(line);
-                    r.close();
-                    JSONObject o = new JSONObject(sb.toString());
                     String tag = o.optString("tag_name", "");
                     String url = o.optString("html_url", "");
                     String apk = url;
                     JSONArray assets = o.optJSONArray("assets");
                     if (assets != null && assets.length() > 0) {
                         apk = assets.getJSONObject(0).optString("browser_download_url", url);
+                    }
+                    if (tag.length() == 0) {
+                        if (manual) emitCheckDone(installed, true, null, "empty");
+                        return;
                     }
                     sp.edit().putLong("lastCheck", System.currentTimeMillis())
                             .putString("latest", tag).putString("url", url)
@@ -284,12 +321,10 @@ public class MainActivity extends Activity {
                         out.put("manual", manual);
                         emitUpdate(out);
                     } else if (manual) {
-                        emitUpToDate(installed, manual);
+                        emitCheckDone(installed, true, tag, null);
                     }
                 } catch (Exception e) {
-                    if (manual) emitUpToDate(installed, manual);
-                } finally {
-                    if (c != null) c.disconnect();
+                    if (manual) emitCheckDone(installed, true, null, "parse");
                 }
             }
         }).start();

@@ -23,7 +23,10 @@
       updTitle: 'نسخة جديدة {0} متاحة', updSub: 'أنت على {0} — اضغط للتحميل', updGet: 'تحميل النسخة الجديدة',
       updLater: 'لاحقًا', upToDate: 'أنت على أحدث نسخة', updCheck: 'تحقق من التحديث', updVersion: 'الإصدار {0}', updChecking: 'جارٍ التحقق…',
       updNoneTitle: 'لا يوجد تحديثات متاحة', updNoneBody: 'أنت على أحدث إصدار ({0}).',
+      updNoneBoth: 'أنت على {0}، وأحدث إصدار على GitHub {1}.',
       updFoundTitle: 'يتوفر تحديث جديد', updFoundBody: 'الإصدار {0} متاح للتحميل، وأنت على {1}.', okWord: 'حسنًا',
+      updErrTitle: 'تعذّر التحقق من التحديث', updErrBody: 'مش قادرين نوصل لجيت هَب دلوقتي. اتأكد من الإنترنت وجرّب تاني.',
+      retryWord: 'حاول تاني', closeWord: 'إغلاق',
       reorder: 'ترتيب', reorderDone: 'تم', moveUp: 'أعلى', moveDown: 'أسفل',
       surahsIndex: 'السور', juzIndex: 'الأجزاء', juzOpen: 'افتح الجزء',
       shareTitle: 'شَارِك ولك الأجر', shareBody: 'شارك التطبيق مع من تحب، ولك مثل أجره بإذن الله',
@@ -132,7 +135,10 @@
       updTitle: 'Version {0} is available', updSub: 'You are on {0} — tap to download', updGet: 'Download the update',
       updLater: 'Later', upToDate: 'You are up to date', updCheck: 'Check for updates', updVersion: 'Version {0}', updChecking: 'Checking…',
       updNoneTitle: 'No updates available', updNoneBody: 'You are on the latest version ({0}).',
+      updNoneBoth: 'You are on {0}, and the latest on GitHub is {1}.',
       updFoundTitle: 'An update is available', updFoundBody: 'Version {0} is ready to download, you are on {1}.', okWord: 'OK',
+      updErrTitle: 'Could not check for updates', updErrBody: 'We could not reach GitHub. Check your connection and try again.',
+      retryWord: 'Try again', closeWord: 'Close',
       reorder: 'Arrange', reorderDone: 'Done', moveUp: 'Move up', moveDown: 'Move down',
       surahsIndex: 'Surahs', juzIndex: 'Juz', juzOpen: 'Open juz',
       shareTitle: 'Share it, and be rewarded', shareBody: 'Share the app with someone you love; you get the same reward, God willing',
@@ -514,11 +520,22 @@
 
   /* v3.12.19: the manual check always answers with a pop-up — no update, or the
      update with its download button right under it */
-  function showUpdateDialog(kind) {
+  function showUpdateDialog(kind, info) {
     var w = $('#dlgWrap');
     if (!w) return;
-    var inst = num(installedVersion()) || '—';
-    var latest = num(String(UPD.latest || '').replace(/^v/i, ''));
+    var inst = num((info && info.installed) || installedVersion()) || '—';
+    var tag = (info && info.latest) ? String(info.latest) : String(UPD.latest || '');
+    var latest = num(tag.replace(/^v/i, ''));
+    if (kind === 'error') {
+      $('#dlgTitle').textContent = t('updErrTitle');
+      $('#dlgBody').textContent = t('updErrBody');
+      $('#dlgActs').innerHTML =
+        '<button class="dlg-btn gold" data-act="check-again">' + esc(t('retryWord')) + '</button>' +
+        '<button class="dlg-btn ghost" data-dlg-close="1">' + esc(t('closeWord')) + '</button>';
+      w.classList.add('open');
+      w.setAttribute('aria-hidden', 'false');
+      return;
+    }
     if (kind === 'update') {
       $('#dlgTitle').textContent = t('updFoundTitle');
       $('#dlgBody').textContent = t('updFoundBody', latest, inst);
@@ -527,7 +544,9 @@
         '<button class="dlg-btn ghost" data-dlg-close="1">' + esc(t('updLater')) + '</button>';
     } else {
       $('#dlgTitle').textContent = t('updNoneTitle');
-      $('#dlgBody').textContent = t('updNoneBody', inst);
+      $('#dlgBody').textContent = (latest && latest !== inst)
+        ? t('updNoneBoth', inst, latest)
+        : t('updNoneBody', inst);
       $('#dlgActs').innerHTML = '<button class="dlg-btn gold" data-dlg-close="1">' + esc(t('okWord')) + '</button>';
     }
     w.classList.add('open');
@@ -560,12 +579,13 @@
   window.__atharUpdate = function (info) {
     clearUpdLoading();
     if (!info) return;
+    UPD.installed = info.installed || UPD.installed;
     UPD.latest = info.latest || '';
     UPD.url = info.url || '';
     UPD.apk = info.apk || info.url || '';
     if (info.installed) UPD.installed = info.installed;
-    if (!updateAvailable()) { if (updPending || info.manual) showUpdateDialog('none'); updPending = false; return; }
-    if (updPending || info.manual) showUpdateDialog('update');
+    if (!updateAvailable()) { if (updPending || info.manual) showUpdateDialog('none', info); updPending = false; return; }
+    if (updPending || info.manual) showUpdateDialog('update', info);
     updPending = false;
     if (overlayOpen()) return;
     if (S.tab === 'home') renderHome();
@@ -577,9 +597,10 @@
     if (info && info.installed) UPD.installed = info.installed;
     /* the app's own bridge did not always send the manual flag, so a check the
        user asked for is remembered here as well */
-    if ((info && info.manual) || updPending) showUpdateDialog('none');
-    else toast(t('upToDate'));
+    var asked = !!(info && info.manual) || updPending;
     updPending = false;
+    if (!asked) { if (!(info && info.error)) toast(t('upToDate')); return; }
+    showUpdateDialog(info && info.error ? 'error' : 'none', info);
   };
 
   function renderHome() {
@@ -3103,6 +3124,13 @@
       if (act === 'reorder') {
         S.reorder = !S.reorder;
         if (S.tab === 'azkar') { if (S.azkarCat) renderAzkar(); else renderAzkarMenu(); }
+        return;
+      }
+      if (act === 'check-again') {
+        closeUpdateDialog();
+        updPending = true;
+        if (NATIVE && NATIVE.checkUpdate) NATIVE.checkUpdate();
+        else updPending = false;
         return;
       }
       if (act === 'check-update') {
