@@ -860,7 +860,10 @@ html.mushaf-full .mf-frame{padding:0}
 .mt-word,.mt-ayah{flex:0 0 auto;white-space:pre}
 .mt-ayah{font-family:'Tajawal',sans-serif;font-size:.56em;color:var(--gold);min-width:1.65em;height:1.65em;
   padding:0 .21em;text-align:center;line-height:1.5;border-radius:50%;border:1px solid var(--gold-line);background:rgba(217,178,76,.08)}
-.mt-ayah:active{background:rgba(217,178,76,.20)}
+.mt-ayah{transition:transform .18s cubic-bezier(.22,.9,.28,1),background-color .18s ease,color .18s ease,
+  box-shadow .18s ease,border-color .18s ease;-webkit-tap-highlight-color:transparent}
+.mt-ayah:active{transform:scale(.8);color:transparent;background:rgba(217,178,76,.02);
+  border-color:rgba(217,178,76,.85);box-shadow:0 0 0 3px rgba(217,178,76,.16)}
 .mt-band{text-align:center;margin:2px auto 5px;padding:2px 12px;line-height:1.65;width:max-content;max-width:100%;
   font-family:'Amiri',serif;font-weight:700;font-size:.9em;border:1px solid var(--gold-line);border-radius:9px;color:var(--gold)}
 .mt-basmala{text-align:center;line-height:1.8;font-size:1em}
@@ -1037,11 +1040,27 @@ html[dir="rtl"] .azcat-go svg{transform:scaleX(-1)}
 
 /* ---------------------------------------------------------------- v3.12.17 */
 /* the resume card's icon gives a soft, slow pulse so the eye lands on it */
-.resume-row .resume-ico{animation:resumePulse 2.8s ease-in-out infinite;transform-origin:center}
+.resume-row{position:relative;overflow:hidden}
+.resume-row .resume-ico{animation:resumePulse 2s ease-in-out infinite;transform-origin:center;
+  background:rgba(217,178,76,.22);color:var(--gold)}
+.resume-row .resume-ico svg{animation:resumeNudge 2s ease-in-out infinite}
 @keyframes resumePulse{
-  0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(217,178,76,0)}
-  45%{transform:scale(1.1);box-shadow:0 0 0 6px rgba(217,178,76,.10)}
-  70%{transform:scale(1.02);box-shadow:0 0 0 2px rgba(217,178,76,.06)}
+  0%{transform:scale(1);box-shadow:0 0 0 0 rgba(217,178,76,.55)}
+  30%{transform:scale(1.2);box-shadow:0 0 0 10px rgba(217,178,76,.14)}
+  55%{transform:scale(1.02);box-shadow:0 0 0 3px rgba(217,178,76,.08)}
+  100%{transform:scale(1);box-shadow:0 0 0 0 rgba(217,178,76,0)}
+}
+@keyframes resumeNudge{
+  0%,100%{transform:rotate(0deg)}
+  30%{transform:rotate(-9deg)}
+  55%{transform:rotate(5deg)}
+}
+.resume-row::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(100deg,transparent 34%,rgba(217,178,76,.16) 50%,transparent 66%);
+  transform:translateX(-130%);animation:resumeSheen 3.6s ease-in-out infinite}
+@keyframes resumeSheen{
+  0%,52%{transform:translateX(-130%)}
+  86%,100%{transform:translateX(130%)}
 }
 
 /* the reciter button sits above the player bar instead of on top of it */
@@ -1056,8 +1075,8 @@ body.has-player .fab-host .rec-fab{bottom:calc(200px + env(safe-area-inset-botto
 .upd-row.loading .upd-row-ico{color:var(--gold)}
 .upd-row.loading .upd-row-ico svg{animation:spin 0.9s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.bg-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 2px 2px;
-  border-top:1px solid var(--line-soft);margin-top:6px}
+.bg-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0 3px;
+  border-top:1px solid var(--line-soft);margin-top:4px}
 .bg-main{display:flex;flex-direction:column;gap:2px;min-width:0}
 .bg-title{font-size:13.5px;color:var(--text);font-weight:600}
 .bg-btn{flex:0 0 auto;padding:8px 14px;border-radius:11px;border:1px solid var(--gold-line);

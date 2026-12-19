@@ -752,6 +752,23 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void shareText(String text, String url) {
+            try {
+                StringBuilder sb = new StringBuilder(text == null ? "" : text);
+                if (url != null && url.length() > 0) sb.append("\n").append(url);
+                Intent send = new Intent(Intent.ACTION_SEND);
+                send.setType("text/plain");
+                send.putExtra(Intent.EXTRA_SUBJECT, "أثر | Athar");
+                send.putExtra(Intent.EXTRA_TEXT, sb.toString());
+                Intent chooser = Intent.createChooser(send, "مشاركة التطبيق");
+                chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(chooser);
+            } catch (Exception e) {
+                try { toastNow("تعذّرت المشاركة"); } catch (Throwable ignored) {}
+            }
+        }
+
+        @JavascriptInterface
         public void shareImage(String dataUrl, String filename) {
             try {
                 String b64 = dataUrl;

@@ -1788,7 +1788,6 @@
   var ADHAN_SOUNDS = [
     { k: 'makkah', ar: 'أذان الحرم المكي', en: 'Makkah Haram adhan', sub_ar: 'المسجد الحرام', sub_en: 'Masjid al-Haram' },
     { k: 'madinah', ar: 'أذان الحرم المدني', en: 'Madinah Haram adhan', sub_ar: 'المسجد النبوي', sub_en: 'The Prophet\'s Mosque' },
-    { k: 'tobar', ar: 'أذان الشيخ نصر الدين طوبار', en: 'Sheikh Nasser al-Din Tobar adhan', sub_ar: 'تسجيل كامل · ٣:٣٩', sub_en: 'Full recording · 3:39' },
     { k: 'qatami', ar: 'أذان ناصر القطامي', en: 'Nasser Al-Qatami adhan', sub_ar: 'الشيخ ناصر القطامي', sub_en: 'Sheikh Nasser Al-Qatami' },
     { k: 'alafasy', ar: 'أذان مشاري العفاسي', en: 'Mishary Alafasy adhan', sub_ar: 'الشيخ مشاري راشد العفاسي', sub_en: 'Sheikh Mishary Rashid Alafasy' }
   ];
@@ -2738,6 +2737,11 @@
         '<div class="set-row"><div><div class="set-label" data-t="sNotif">' + t('sNotif') + '</div>' +
           '<div class="set-sub" data-t="sNotifSub">' + t('sNotifSub') + '</div></div>' +
           seg('notif', S.notifOn ? 'on' : 'off', [['on', t('on'), 'on'], ['off', t('off'), 'off']]) + '</div>' +
+        '<div class="bg-row" id="bgRow">' +
+          '<span class="bg-main"><span class="bg-title">' + t('bgTitle') + '</span>' +
+            '<span class="set-sub">' + t('bgSub') + '</span></span>' +
+          '<button class="bg-btn" data-act="bg-allow">' + t('bgAllow') + '</button>' +
+        '</div>' +
       '</section>' +
       '<section class="card">' +
         '<button class="plan-row" data-act="settings" style="width:100%">' +
@@ -2749,11 +2753,6 @@
           '<span><span class="upd-row-label">' + t('updCheck') + '</span>' +
           '<span class="set-sub" style="display:block">' + esc(t('updVersion', num(installedVersion()) || '—')) + '</span></span>' +
           '<span class="upd-row-ico"><svg><use href="#i-update"/></svg></span></button>' +
-        '<div class="bg-row" id="bgRow">' +
-          '<span class="bg-main"><span class="bg-title">' + t('bgTitle') + '</span>' +
-            '<span class="set-sub">' + t('bgSub') + '</span></span>' +
-          '<button class="bg-btn" data-act="bg-allow">' + t('bgAllow') + '</button>' +
-        '</div>' +
       '</section>' +
       shareBannerHTML();
   }
@@ -2778,6 +2777,8 @@
   function shareApp() {
     var url = 'https://github.com/iwalid-24/athar/releases/latest';
     var text = t('shareText');
+    /* v3.12.18: hand it to Android so he picks the app himself */
+    try { if (NATIVE && NATIVE.shareText) { NATIVE.shareText(text, url); return; } } catch (e) {}
     try {
       if (navigator.share) {
         navigator.share({ title: 'أثر | Athar', text: text, url: url }).catch(function () {});
