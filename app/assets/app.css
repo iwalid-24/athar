@@ -110,7 +110,7 @@ html[data-theme="light"] #app::before{
 /* ---------- bottom nav ---------- */
 .tabbar{
   position:relative;z-index:3;flex:0 0 auto;
-  display:grid;grid-template-columns:repeat(6,1fr);gap:0;
+  display:grid;grid-template-columns:repeat(5,1fr);gap:0;
   padding:7px 6px calc(9px + env(safe-area-inset-bottom));
   background:var(--glass);border-top:1px solid var(--line-soft);
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
@@ -965,6 +965,37 @@ body.dragging{-webkit-user-select:none;user-select:none}
 .upd-btn{display:block;margin-top:10px;text-align:center;padding:10px;border-radius:12px;
   background:rgba(217,178,76,.16);color:var(--gold);font-weight:800;font-size:13px;text-decoration:none}
 .upd-btn:active{background:rgba(217,178,76,.26)}
+
+/* v3.12.16 — juz index rows */
+.quran-seg{margin:2px 0 12px}
+.juz-list{display:flex;flex-direction:column;gap:8px}
+.juz-row{display:flex;align-items:center;gap:11px;width:100%;padding:12px 13px;border-radius:15px;
+  background:var(--surface);border:1px solid var(--line-soft);text-align:start}
+.juz-row:active{transform:scale(.99);background:var(--surface-2)}
+.jz-num{flex:0 0 auto;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(217,178,76,.13);color:var(--gold);font-weight:800;font-size:13px}
+.jz-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.jz-name{font-size:13.5px;font-weight:700;color:var(--text)}
+.jz-sub{font-size:11px;color:var(--muted-2)}
+.jz-page{flex:0 0 auto;font-size:10.5px;color:var(--muted-2)}
+.jz-go{flex:0 0 auto;color:var(--muted-2);display:grid;place-items:center}
+.jz-go svg{width:14px;height:14px}
+html[dir="rtl"] .jz-go svg{transform:scaleX(-1)}
+
+/* v3.12.16 — arrange mode */
+.page-head-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 8px}
+.ord-toggle{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:11px;
+  background:var(--surface);border:1px solid var(--line-soft);color:var(--muted);font-size:11.5px;font-weight:700}
+.ord-toggle svg{width:13px;height:13px}
+.ord-toggle.on{color:var(--gold);border-color:rgba(217,178,76,.55);background:rgba(217,178,76,.12)}
+.ord-toggle.small{margin-top:10px;align-self:flex-start}
+.ord-btns{flex:0 0 auto;display:flex;flex-direction:column;gap:4px}
+.ord-btn{width:26px;height:22px;display:grid;place-items:center;border-radius:7px;
+  background:var(--surface-2);border:1px solid var(--line-soft);color:var(--muted);padding:0}
+.ord-btn svg{width:13px;height:13px}
+.ord-btn:active{color:var(--gold);border-color:rgba(217,178,76,.5)}
+.reorder-on .azcat{border-color:rgba(217,178,76,.28)}
+.reorder-on .zikr{border-color:rgba(217,178,76,.28)}
 
 /* v3.12.13 — juz separators in the surah list */
 .juz-sep{display:flex;align-items:center;gap:10px;margin:14px 2px 4px}

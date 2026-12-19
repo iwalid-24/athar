@@ -19,9 +19,11 @@
       progressOf: 'تم {0} من {1}', azkarDone: 'أتممت أذكار {0} — تقبّل الله',
       azcatMorningEvening: 'أذكار الصباح والمساء', azcatItems: '{0} ذكر', azcatSections: '{0} مواضع',
       azcatBack: 'الأذكار', azcatHint: 'اختر نوع الأذكار',
-      dragHint: 'اضغط مطوّلًا على أي ذكر واسحبه لترتيبه', dragHandle: 'اسحب للترتيب', juzFrom: 'من سورة {0} · آية {1}',
+      dragHint: 'اضغط «ترتيب» وبعدين اسحب الذكر من المقبض أو استخدم الأسهم', dragHandle: 'اسحب للترتيب', juzFrom: 'يبدأ من سورة {0} · آية {1}',
       updTitle: 'نسخة جديدة {0} متاحة', updSub: 'أنت على {0} — اضغط للتحميل', updGet: 'تحميل النسخة الجديدة',
       updLater: 'لاحقًا', upToDate: 'أنت على أحدث نسخة', updCheck: 'تحقق من التحديث', updVersion: 'الإصدار {0}', updChecking: 'جارٍ التحقق…',
+      reorder: 'ترتيب', reorderDone: 'تم', moveUp: 'أعلى', moveDown: 'أسفل',
+      surahsIndex: 'السور', juzIndex: 'الأجزاء', juzOpen: 'افتح الجزء',
       dhikrPick: 'اختر الذكر', target: 'الهدف', reset: 'تصفير', resetDone: 'تم تصفير العداد',
       cycleDone: 'أكملت {0} مرة — تقبّل الله',
       today: 'اليوم', cycles: 'الدورات', total: 'الإجمالي', times: 'مرة',
@@ -119,9 +121,11 @@
       progressOf: '{0} of {1} done', azkarDone: 'You finished {0} azkar — may Allah accept',
       azcatMorningEvening: 'Morning and evening azkar', azcatItems: '{0} adhkar', azcatSections: '{0} occasions',
       azcatBack: 'Azkar', azcatHint: 'Choose a category',
-      dragHint: 'Press and hold any item, then drag it to reorder', dragHandle: 'Drag to reorder', juzFrom: 'From {0}, ayah {1}',
+      dragHint: 'Tap Arrange, then drag an item by its handle or use the arrows', dragHandle: 'Drag to reorder', juzFrom: 'Starts at {0}, ayah {1}',
       updTitle: 'Version {0} is available', updSub: 'You are on {0} — tap to download', updGet: 'Download the update',
       updLater: 'Later', upToDate: 'You are up to date', updCheck: 'Check for updates', updVersion: 'Version {0}', updChecking: 'Checking…',
+      reorder: 'Arrange', reorderDone: 'Done', moveUp: 'Move up', moveDown: 'Move down',
+      surahsIndex: 'Surahs', juzIndex: 'Juz', juzOpen: 'Open juz',
       dhikrPick: 'Choose dhikr', target: 'Target', reset: 'Reset', resetDone: 'Counter reset',
       cycleDone: 'Completed {0} — may Allah accept',
       today: 'Today', cycles: 'Cycles', total: 'Total', times: 'times',
@@ -227,6 +231,8 @@
     surah: null,
     azkarTab: 'morning',
     azkarCat: '',
+    quranTab: 'surahs',
+    reorder: false,
     method: settings.method || 'egypt',
     hanafi: !!settings.hanafi,
     city: settings.city || { ar: 'الإسكندرية', en: 'Alexandria', lat: 31.2001, lng: 29.9187, tz: 'Africa/Cairo' },
@@ -969,18 +975,35 @@
 
   /* v3.12.13: juz boundaries come from the shipped mushaf layout itself — the
      first page of each juz and the ayah it opens with. Nothing hard-coded. */
+  /* v3.12.16: the 30 juz starts are the published table, not derived from the
+     layout. Checked on 2026-12-19 against three independent sources, which agree
+     on all 30: api.quran.com/api/v4/juzs, api.alquran.cloud/v1/meta and Tanzil's
+     quran-data (the Juz array). The page is looked up in the shipped mushaf, so
+     a row opens the page that actually holds that juz's first ayah. */
+  var JUZ_TABLE = [[1, 1], [2, 142], [2, 253], [3, 93], [4, 24], [4, 148], [5, 82], [6, 111],
+    [7, 88], [8, 41], [9, 93], [11, 6], [12, 53], [15, 1], [17, 1], [18, 75], [21, 1],
+    [23, 1], [25, 21], [27, 56], [29, 46], [33, 31], [36, 28], [39, 32], [41, 47], [46, 1],
+    [51, 31], [58, 1], [67, 1], [78, 1]];
   var JUZ_STARTS = null;
+
+  function pageOfAyah(surah, ayah) {
+    var key = surah + ':' + ayah, best = 1;
+    for (var i = 0; i < MUSHAF.pages.length; i++) {
+      var pg = MUSHAF.pages[i];
+      if (pg.V && pg.V.indexOf(key) >= 0) return +pg.p;
+      var a = String(pg.a || '').split(':');
+      if (+a[0] < surah || (+a[0] === surah && +a[1] <= ayah)) best = +pg.p;
+    }
+    return best;
+  }
+
   function juzStarts() {
     if (JUZ_STARTS) return JUZ_STARTS;
-    var out = [], seen = {};
-    for (var i = 0; i < MUSHAF.pages.length; i++) {
-      var pg = MUSHAF.pages[i], j = pg.j;
-      if (!j || seen[j]) continue;
-      seen[j] = 1;
-      var a = String(pg.a || '').split(':');
-      out.push({ juz: +j, surah: +a[0], ayah: +a[1] });
+    var out = [];
+    for (var i = 0; i < JUZ_TABLE.length; i++) {
+      out.push({ juz: i + 1, surah: JUZ_TABLE[i][0], ayah: JUZ_TABLE[i][1],
+                 page: pageOfAyah(JUZ_TABLE[i][0], JUZ_TABLE[i][1]) });
     }
-    out.sort(function (x, y) { return x.juz - y.juz; });
     JUZ_STARTS = out;
     return out;
   }
@@ -990,17 +1013,24 @@
     'الحادي والعشرون', 'الثاني والعشرون', 'الثالث والعشرون', 'الرابع والعشرون', 'الخامس والعشرون', 'السادس والعشرون',
     'السابع والعشرون', 'الثامن والعشرون', 'التاسع والعشرون', 'الثلاثون'];
 
-  function juzSepHTML(j) {
+  function juzRowHTML(j) {
     var s = QURAN.surahs[j.surah - 1];
     if (!s) return '';
     var name = esc(S.lang === 'ar' ? s.name : s.tname);
-    var label = S.lang === 'ar' ? t('juzWord') + ' ' + (JUZ_ORD_AR[j.juz - 1] || num(j.juz))
-                               : t('juzWord') + ' ' + num(j.juz);
-    return '<div class="juz-sep" data-juz="' + j.juz + '">' +
-      '<span class="juz-line"></span>' +
-      '<span class="juz-txt"><b>' + esc(label) + '</b><i>' + t('juzFrom', name, num(j.ayah)) + '</i></span>' +
-      '<span class="juz-line"></span></div>';
+    var label = S.lang === 'ar'
+      ? t('juzWord') + ' ' + (JUZ_ORD_AR[j.juz - 1] || num(j.juz))
+      : t('juzWord') + ' ' + num(j.juz);
+    return '<button class="juz-row" data-juzpage="' + j.page + '">' +
+      '<span class="jz-num">' + num(j.juz) + '</span>' +
+      '<span class="jz-main">' +
+        '<span class="jz-name">' + esc(label) + '</span>' +
+        '<span class="jz-sub">' + t('juzFrom', name, num(j.ayah)) + '</span>' +
+      '</span>' +
+      '<span class="jz-page">' + t('pageWord') + ' ' + num(j.page) + '</span>' +
+      '<span class="jz-go"><svg><use href="#i-chevron"/></svg></span>' +
+    '</button>';
   }
+
 
   function renderQuranIndex() {
     S.surah = null;
@@ -1014,20 +1044,23 @@
         '<span class="mk-name">' + t('bookmarkAt', esc(bs.name), num(bookmark.ayah + 1)) + '</span></span>' +
         '<span class="mk-go"><svg><use href="#i-chevron"/></svg></span></button>';
     }
+    var isJuz = S.quranTab === 'juz';
+    var body = isJuz
+      ? '<div class="juz-list">' + juzStarts().map(juzRowHTML).join('') + '</div>'
+      : '<div class="section-title">' + t('tabQuran') + '</div>' +
+        '<div class="surah-list" id="slist">' + QURAN.surahs.map(surahRow).join('') + '</div>';
     var html = '<div class="page quran-index">' +
       '<div class="searchbar"><svg><use href="#i-search"/></svg>' +
       '<input id="q" type="search" inputmode="search" placeholder="' + t('searchAll') + '" autocomplete="off"></div>' +
       resumeCard() + markChip +
       '<div id="qresults"></div>' +
       '<div id="qdefault">' +
-        '<div class="section-title">' + t('tabQuran') + '</div><div class="surah-list" id="slist">';
-    var jstarts = juzStarts(), ji = 0;
-    for (var i = 0; i < QURAN.surahs.length; i++) {
-      var su = QURAN.surahs[i];
-      while (ji < jstarts.length && jstarts[ji].surah === su.id) { html += juzSepHTML(jstarts[ji]); ji++; }
-      html += surahRow(su);
-    }
-    html += '</div><p class="source-note">' + t('quranNote') + '</p></div></div>';
+        '<div class="segmented quran-seg">' +
+          '<button class="seg-item' + (isJuz ? '' : ' active') + '" data-qt="surahs">' + t('surahsIndex') + '</button>' +
+          '<button class="seg-item' + (isJuz ? ' active' : '') + '" data-qt="juz">' + t('juzIndex') + '</button>' +
+        '</div>' +
+        body +
+      '<p class="source-note">' + t('quranNote') + '</p></div></div>';
     view.innerHTML = html;
     setFab(reciterFab());
     view.scrollTop = 0;
@@ -1058,6 +1091,7 @@
       res.innerHTML = out;
     }
   }
+
 
   function mushafHTML(s) {
     var out = '';
@@ -1774,11 +1808,13 @@
 
   /* Long-press (or the grip handle) picks an item up; the list makes room for it
      with a short FLIP transition, so nothing jumps. Order is saved on drop. */
+  /* v3.12.16: the gesture is real touch now — touchstart on the six-dot handle
+     with preventDefault, so the page never steals the drag. A move by the arrow
+     buttons uses the same save path, and works even if the gesture fails. */
   function enableDragSort(container, k, attr) {
     if (!container || container.dataset.dragOn) return;
     container.dataset.dragOn = '1';
-    var byHandle = container.hasAttribute('data-drag-handle');
-    var drag = null, holdTimer = null, startY = 0, suppress = 0;
+    var drag = null, startY = 0, suppress = 0;
 
     function items() {
       var out = [];
@@ -1793,7 +1829,6 @@
       drag = { el: el };
       startY = y;
       el.classList.add('drag-live');
-      container.style.touchAction = 'none';
       document.body.classList.add('dragging');
       suppress = 1;
       vibrate(15);
@@ -1837,14 +1872,12 @@
     }
 
     function end() {
-      if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
       if (!drag) return;
       var el = drag.el;
       drag = null;
       el.style.transition = 'transform .16s cubic-bezier(.2,.85,.2,1)';
       el.style.transform = '';
       el.classList.remove('drag-live');
-      container.style.touchAction = '';
       document.body.classList.remove('dragging');
       setTimeout(function () {
         el.style.transition = '';
@@ -1853,35 +1886,86 @@
       persistOrder(container, k, attr);
     }
 
-    container.addEventListener('pointerdown', function (e) {
-      if (e.button && e.button !== 0) return;
-      var el = e.target.closest('[' + attr + ']');
-      if (!el || el.parentNode !== container) return;
-      if (byHandle && !e.target.closest('.drag-handle')) return;
-      var y = e.clientY;
-      if (byHandle) { begin(el, y); try { container.setPointerCapture(e.pointerId); } catch (err) {} return; }
-      holdTimer = setTimeout(function () {
-        holdTimer = null;
-        begin(el, y);
-        try { container.setPointerCapture(e.pointerId); } catch (err) {}
-      }, 320);
-    });
+    function handleFor(t) {
+      var h = t && t.closest ? t.closest('.drag-handle') : null;
+      if (!h) return null;
+      var el = h.closest('[' + attr + ']');
+      if (!el || el.parentNode !== container) return null;
+      return el;
+    }
 
-    container.addEventListener('pointermove', function (e) {
-      if (holdTimer) {
-        if (Math.abs(e.clientY - startY) > 9) { clearTimeout(holdTimer); holdTimer = null; }
-        return;
-      }
-      if (!drag) return;
+    container.addEventListener('touchstart', function (e) {
+      var el = handleFor(e.target);
+      if (!el) return;
       if (e.cancelable) e.preventDefault();
-      move(e.clientY);
+      begin(el, e.touches[0].clientY);
     }, { passive: false });
 
-    container.addEventListener('pointerup', end);
-    container.addEventListener('pointercancel', end);
+    container.addEventListener('touchmove', function (e) {
+      if (!drag) return;
+      if (e.cancelable) e.preventDefault();
+      move(e.touches[0].clientY);
+    }, { passive: false });
+
+    container.addEventListener('touchend', function () { end(); });
+    container.addEventListener('touchcancel', function () { end(); });
+
+    /* mouse, for the desktop preview and screenshots */
+    container.addEventListener('mousedown', function (e) {
+      var el = handleFor(e.target);
+      if (!el) return;
+      e.preventDefault();
+      begin(el, e.clientY);
+      function mm(ev) { move(ev.clientY); }
+      function mu() {
+        document.removeEventListener('mousemove', mm);
+        document.removeEventListener('mouseup', mu);
+        end();
+      }
+      document.addEventListener('mousemove', mm);
+      document.addEventListener('mouseup', mu);
+    });
+
     container.addEventListener('click', function (e) {
       if (suppress) { e.preventDefault(); e.stopPropagation(); }
     }, true);
+  }
+
+  /* move one card up or down by its arrow buttons, animated the same way */
+  function moveItem(container, id, dir, key, attr) {
+    if (!container) return;
+    var el = container.querySelector('[' + attr + '="' + id + '"]');
+    if (!el) return;
+    var sib = dir < 0 ? el.previousElementSibling : el.nextElementSibling;
+    while (sib && sib.getAttribute(attr) == null) {
+      sib = dir < 0 ? sib.previousElementSibling : sib.nextElementSibling;
+    }
+    if (!sib) return;
+    var all = [];
+    for (var i = 0; i < container.children.length; i++) {
+      if (container.children[i].getAttribute(attr) != null) all.push(container.children[i]);
+    }
+    var first = all.map(function (x) { return x.getBoundingClientRect().top; });
+    container.insertBefore(el, dir < 0 ? sib : sib.nextSibling);
+    all.forEach(function (x, i2) {
+      var d = first[i2] - x.getBoundingClientRect().top;
+      if (!d) return;
+      x.style.transition = 'none';
+      x.style.transform = 'translateY(' + d + 'px)';
+      requestAnimationFrame(function () {
+        x.style.transition = 'transform .2s cubic-bezier(.2,.85,.2,1)';
+        x.style.transform = '';
+      });
+    });
+    persistOrder(container, key, attr);
+    vibrate(10);
+  }
+
+  function ordArrows(kind, id) {
+    return '<span class="ord-btns">' +
+      '<button class="ord-btn" data-' + kind + '-up="' + id + '" aria-label="' + esc(t('moveUp')) + '"><svg><use href="#i-up"/></svg></button>' +
+      '<button class="ord-btn" data-' + kind + '-down="' + id + '" aria-label="' + esc(t('moveDown')) + '"><svg><use href="#i-down"/></svg></button>' +
+    '</span>';
   }
 
   /* ------------------------------------------------------------------ azkar */
@@ -1913,32 +1997,42 @@
   function renderAzkarMenu() {
     S.surah = null;
     view.onscroll = null;
+    var tag = S.reorder ? 'div' : 'button';
     var cardList = [];
-    cardList.push({ id: 'morning-evening', html: '<button class="azcat" data-azcat="morning-evening">' +
+    cardList.push({ id: 'morning-evening', html: '<' + tag + ' class="azcat" data-azcat="morning-evening">' +
         '<span class="azcat-ico"><svg><use href="#i-sun"/></svg></span>' +
         '<span class="azcat-main"><span class="azcat-name">' + esc(t('azcatMorningEvening')) + '</span>' +
           '<span class="azcat-meta">' + esc(t('azcatItems', num(AZKAR.morning.length + AZKAR.evening.length))) + '</span></span>' +
-        '<span class="azcat-go"><svg><use href="#i-chevron"/></svg></span></button>' });
+        (S.reorder ? '<span class="drag-handle" role="button" aria-label="' + esc(t('dragHandle')) + '"><svg><use href="#i-grip"/></svg></span>' : '') +
+        (S.reorder ? ordArrows('az', 'morning-evening') : '<span class="azcat-go"><svg><use href="#i-chevron"/></svg></span>') +
+      '</' + tag + '>' });
     for (var i = 0; i < AZX.cats.length; i++) {
       var c = AZX.cats[i];
-      cardList.push({ id: c.id, html: '<button class="azcat" data-azcat="' + c.id + '">' +
+      cardList.push({ id: c.id, html: '<' + tag + ' class="azcat" data-azcat="' + c.id + '">' +
         '<span class="azcat-ico"><svg><use href="#i-azkar"/></svg></span>' +
         '<span class="azcat-main"><span class="azcat-name">' + esc(S.lang === 'ar' ? c.ar : c.en) + '</span>' +
           '<span class="azcat-meta">' + esc(t('azcatItems', num(azcatItems(c)))) +
           (c.sections.length > 1 ? ' · ' + esc(t('azcatSections', num(c.sections.length))) : '') + '</span></span>' +
-        '<span class="azcat-go"><svg><use href="#i-chevron"/></svg></span></button>' });
+        (S.reorder ? '<span class="drag-handle" role="button" aria-label="' + esc(t('dragHandle')) + '"><svg><use href="#i-grip"/></svg></span>' : '') +
+        (S.reorder ? ordArrows('az', c.id) : '<span class="azcat-go"><svg><use href="#i-chevron"/></svg></span>') +
+      '</' + tag + '>' });
     }
     cardList = sortByIds(cardList, savedOrder('azcat'), function (x) { return x.id; });
     var cards = cardList.map(function (x) { return x.html; }).join('');
-    view.innerHTML = '<div class="page">' +
-      '<div class="section-title">' + esc(t('tabAzkar')) + '</div>' +
-      '<p class="note azcat-hint">' + esc(t('azcatHint')) + '</p>' +
-      '<p class="note drag-hint">' + esc(t('dragHint')) + '</p>' +
+    view.innerHTML = '<div class="page' + (S.reorder ? ' reorder-on' : '') + '">' +
+      '<div class="page-head-row">' +
+        '<span class="section-title" style="margin:0">' + esc(t('tabAzkar')) + '</span>' +
+        '<button class="ord-toggle' + (S.reorder ? ' on' : '') + '" data-act="reorder">' +
+          '<svg><use href="#i-' + (S.reorder ? 'check' : 'grip') + '"/></svg>' + esc(t(S.reorder ? 'reorderDone' : 'reorder')) +
+        '</button>' +
+      '</div>' +
+      '<p class="note azcat-hint">' + esc(t(S.reorder ? 'dragHint' : 'azcatHint')) + '</p>' +
       '<div class="azcat-list">' + cards + '</div>' +
       '<p class="source-note">' + esc(t('azkarNote')) + '</p></div>';
     view.scrollTop = 0;
-    enableDragSort(view.querySelector('.azcat-list'), 'azcat', 'data-azcat');
+    if (S.reorder) enableDragSort(view.querySelector('.azcat-list'), 'azcat', 'data-azcat');
   }
+
 
   function renderAzkarCat(id) {
     var c = azkarCatById(id);
@@ -1984,6 +2078,9 @@
       '<div class="progress-wrap">' +
         '<div class="progress-bar"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
         '<div class="progress-txt">' + t('progressOf', num(doneCount), num(list.length)) + '</div>' +
+        '<button class="ord-toggle small' + (S.reorder ? ' on' : '') + '" data-act="reorder">' +
+          '<svg><use href="#i-' + (S.reorder ? 'check' : 'grip') + '"/></svg>' + esc(t(S.reorder ? 'reorderDone' : 'reorder')) +
+        '</button>' +
       '</div>';
 
     list.forEach(function (z, i) {
@@ -1999,7 +2096,8 @@
       html += '<article class="zikr' + (done ? ' done' : '') + '" data-z="' + z.order + '">' +
         '<div class="zikr-head">' +
           '<span class="zikr-tag">' + (S.azkarTab === 'morning' ? t('morning') : t('evening')) + ' · ' + num(i + 1) + '</span>' +
-          '<button class="drag-handle" aria-label="' + esc(t('dragHandle')) + '"><svg><use href="#i-grip"/></svg></button>' +
+          (S.reorder ? '<span class="drag-handle" role="button" aria-label="' + esc(t('dragHandle')) + '"><svg><use href="#i-grip"/></svg></span>' : '') +
+          (S.reorder ? ordArrows('z', z.order) : '') +
           '<span class="repeat-chip">×' + num(z.count) + '</span>' +
         '</div>' +
         '<p class="zikr-text">' + esc(z.ar) + '</p>' +
@@ -2018,7 +2116,10 @@
     view.innerHTML = html;
     view.scrollTop = 0;
     var zpage = view.querySelector('.page');
-    if (zpage) { zpage.setAttribute('data-drag-handle', '1'); enableDragSort(zpage, 'azkar-' + S.azkarTab, 'data-z'); }
+    if (zpage) {
+      if (S.reorder) zpage.classList.add('reorder-on');
+      enableDragSort(zpage, 'azkar-' + S.azkarTab, 'data-z');
+    }
   }
 
   function azkarProgress() {
@@ -2735,7 +2836,8 @@
       '[data-surah],[data-tab],[data-az],[data-zap],[data-zmore],[data-ph],[data-tg],[data-act],' +
       '[data-azcat],[data-azback],' +
       '[data-city],[data-method],[data-asr],[data-plan],[data-reciter],[data-play],[data-adhan-key],' +
-      '[data-lang],[data-set],[data-a],[data-open-ayah],[data-del-dhikr],[data-close],[data-tfclose],#resetBtn,#resetTodayBtn,#resetTotalBtn,#tapArea'
+      '[data-lang],[data-set],[data-a],[data-open-ayah],[data-del-dhikr],[data-close],[data-tfclose],[data-qt],[data-juzpage],' +
+      '[data-az-up],[data-az-down],[data-z-up],[data-z-down],#resetBtn,#resetTodayBtn,#resetTotalBtn,#tapArea'
     ) : null;
     if (!el) return;
 
@@ -2789,6 +2891,11 @@
         save('noor.update.dismissed', String(UPD.latest));
         var uc = document.querySelector('.upd-card');
         if (uc) uc.remove();
+        return;
+      }
+      if (act === 'reorder') {
+        S.reorder = !S.reorder;
+        if (S.tab === 'azkar') { if (S.azkarCat) renderAzkar(); else renderAzkarMenu(); }
         return;
       }
       if (act === 'check-update') {
@@ -2901,6 +3008,25 @@
       return;
     }
     if (el.hasAttribute('data-tab')) { go('#/' + el.getAttribute('data-tab')); return; }
+    if (el.hasAttribute('data-qt')) {
+      S.quranTab = el.getAttribute('data-qt');
+      renderQuranIndex();
+      return;
+    }
+    if (el.hasAttribute('data-juzpage')) {
+      go('#/quran/page/' + el.getAttribute('data-juzpage'));
+      return;
+    }
+    if (el.hasAttribute('data-az-up') || el.hasAttribute('data-az-down')) {
+      var up1 = el.hasAttribute('data-az-up');
+      moveItem(view.querySelector('.azcat-list'), el.getAttribute(up1 ? 'data-az-up' : 'data-az-down'), up1 ? -1 : 1, 'azcat', 'data-azcat');
+      return;
+    }
+    if (el.hasAttribute('data-z-up') || el.hasAttribute('data-z-down')) {
+      var up2 = el.hasAttribute('data-z-up');
+      moveItem(view.querySelector('.page'), el.getAttribute(up2 ? 'data-z-up' : 'data-z-down'), up2 ? -1 : 1, 'azkar-' + S.azkarTab, 'data-z');
+      return;
+    }
     if (el.hasAttribute('data-azcat')) {
       go('#/azkar/' + el.getAttribute('data-azcat'));
       return;
