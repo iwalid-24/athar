@@ -4453,10 +4453,27 @@
     });
   })();
 
+  /* v3.12.39 — the heart's password is never written in the source: only a
+     salted hash of it is, and the typed digits are hashed the same way and
+     compared. He still types the same four digits. */
+  var EGG_SALT = 'q7m2';
+  var EGG_H = '6a9cb0d0';
+
+  function eggHash(s) {
+    var h = 0x811c9dc5, x = EGG_SALT + '|' + s;
+    for (var i = 0; i < x.length; i++) {
+      h ^= x.charCodeAt(i);
+      h = (h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0;
+    }
+    var out = (h >>> 0).toString(16);
+    while (out.length < 8) out = '0' + out;
+    return out;
+  }
+
   function eggCheck() {
     var ip = $('#eggPass');
     var v = ip ? String(ip.value).replace(/\s/g, '') : '';
-    if (v === '2923') { eggShow(); return; }
+    if (v && eggHash(v) === EGG_H) { eggShow(); return; }
     var er = $('#eggErr');
     if (er) er.textContent = 'كلمة السر غلط';
     if (ip) { ip.value = ''; try { ip.focus(); } catch (e) {} }
