@@ -74,6 +74,12 @@
   <symbol id="i-mail" viewBox="0 0 24 24">
     <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2Zm0 4-8 5-8-5V6l8 5 8-5v2Z" fill="currentColor"/>
   </symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24">
+    <path d="M5 7h14M10 7V5.4c0-.5.4-.9.9-.9h2.2c.5 0 .9.4.9.9V7m-8 0 .8 11.2c0 .9.8 1.6 1.7 1.6h6.9c.9 0 1.7-.7 1.7-1.6L18 7M10.5 10.5v6M13.5 10.5v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24">
+    <path d="M12 3.5v11m0 0 4-4m-4 4-4-4M4.5 18.5h15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
   <symbol id="i-check" viewBox="0 0 24 24">
     <path d="m5 12.5 4.6 4.6L19 7.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
   </symbol>
@@ -201,7 +207,7 @@
     <div class="brand">
       <span class="brand-mark"><img src="img/logo-mark.png" alt=""></span>
       <span class="brand-text">
-        <span class="brand-title" id="appTitle">أثر | Athar</span>
+        <span class="brand-row"><span class="brand-title" id="appTitle">أثر | Athar</span><button class="brand-heart" id="sadaqaHeart" aria-label="أثر" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.6S3.4 15.2 3.4 9.3A4.9 4.9 0 0 1 12 6.1a4.9 4.9 0 0 1 8.6 3.2c0 5.9-8.6 11.3-8.6 11.3Z" fill="#ffffff"/></svg></button></span>
       </span>
     </div>
     <div class="tools">
@@ -211,6 +217,12 @@
       <button class="icon-btn" id="btnContact" aria-label="contact"><svg><use href="#i-contact"/></svg></button>
     </div>
   </header>
+
+  <div class="wd-sess" id="wdSess" hidden>
+    <span class="ws-dot"></span>
+    <span class="ws-txt" id="wsTxt"></span>
+    <button class="ws-x" data-act="wird-end" aria-label="close">✕</button>
+  </div>
 
   <main id="view" tabindex="-1"></main>
   <div class="mf-fullbar" id="mfFullbar">

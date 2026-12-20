@@ -49,6 +49,10 @@ public class PrayerAlarms extends BroadcastReceiver {
                     || "android.intent.action.QUICKBOOT_POWERON".equals(action)
                     || ACTION_REFRESH.equals(action)) {
                 reschedule(context);
+                /* v3.12.29: the daily midnight refresh also re-arms the wird
+                   reminder, so a missed or wiped alarm cannot lose it */
+                try { WirdAlarms.reschedule(context); } catch (Throwable ignored) {
+                }
                 return;
             }
             if (ACTION_PRAYER.equals(action)) {

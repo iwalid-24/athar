@@ -66,6 +66,29 @@
       prayerNote: 'المواقيت محسوبة فلكيًا حسب إحداثيات مدينتك وتتحدث كل يوم تلقائيًا.',
       /* wird */
       wird: 'الورد اليومي', wirdTarget: 'هدف اليوم', openWird: 'افتح الورد',
+      wdTab: 'الورد', wdLength: 'مدة الورد', wdLengthHint: 'دقايق في اليوم',
+      wdMinShort: 'د', wdOfTarget: 'من {0} دقيقة', wdDoneToday: 'ورد النهاردة تم',
+      wdStart: 'ابدأ الورد', wdMarkDone: 'علّم إنك خلصت', wdDoneMarked: 'تم الورد',
+      wdStreak: 'يوم متتالي', wdStreakOne: 'يوم واحد', wdWeek: 'آخر ٧ أيام', wdBest: 'أطول استريك: {0}',
+      wdRemind: 'تنبيه الورد', wdRemindAt: 'ميعاد التنبيه',
+      wdRemindNote: 'لو اليوم عدّى ولسه ما قريتش وردك، هيجيلك تنبيه في الميعاد ده.',
+      wdNote: 'الوقت بيتحسب وانت بتقرأ في المصحف جوه التطبيق. لو قريت بره التطبيق، علّم الورد بنفسك.',
+      wdAvg: 'متوسط يومي', wdBestDay: 'أفضل يوم', wdDaysRead: 'أيام قرأت فيها',
+      wsLeft: 'ورد اليوم · باقي {0} دقيقة', wsDone: 'تم ورد النهاردة ✓',
+      wsDoneTitle: 'تم ورد النهاردة', wsDoneNote: 'قريت {0} دقيقة، والورد خلص. اللي بعده زيادة، مش ورد.',
+      wsClose: 'اقفل', wsKeep: 'كمّل قراءة',
+      dlResume: 'متابعة التنزيل', dlStopNow: 'إيقاف التحميل', dlGoNow: 'تشغيل التحميل',
+      wdBasisMin: 'بالدقايق', wdBasisPages: 'بالصفحات', wdPageShort: 'ص',
+      wdCustom: 'تخصيص', wdMinUnit: 'دقيقة', wdPageUnit: 'صفحة', wdSave: 'حفظ', dlDelete: 'حذف من التليفون',
+      wdOfPages: 'من {0} صفحة', wdLengthHintPages: 'صفحات في اليوم',
+      wsLeftPages: 'ورد اليوم · باقي {0} صفحة',
+      wsDoneNotePages: 'قريت {0} صفحات، والورد خلص. اللي بعده زيادة، مش ورد.',
+      wdMonth: 'آخر ٣٠ يوم', wdKhatmaPages: '{0} من {1} صفحة', wdKhatmaPct: '{0}٪ من المصحف',
+      dlTitle: 'تنزيل التلاوات', dlAll: 'تنزيل الكل', dlClear: 'حذف المحمّل', dlStop: 'إيقاف',
+      dlFullSize: 'المصحف كامل ≈ {0} ميجا', dlUsed: 'المحمّل {0} ميجا · {1} سورة',
+      dlRunning: 'يتم التنزيل {0} من {1}', dlNote: 'المحمّل يشتغل من غير نت ويفضل بعد ما تقفل التطبيق. المساحة بتتحسب على التليفون.',
+      dlCount: '{0} / {1} سورة', dlOf: '{0} / {1} ميجا', dlSpace: 'على مساحة التليفون', dlSurahs: 'سورة',
+      dlOnPhone: 'على التليفون', dlNow: 'يتم التنزيل…', dlReady: 'تلاوات أوفلاين',
       khatma: 'الختمة', khatmaDays: 'خطة الختمة', khatmaProgress: '{0} من {1} آية',
       dayOf: 'يوم {0} من {1}', streak: 'أيام متتابعة', streakValue: '{0} يوم',
       ayahsToday: '{0} / {1} آية', khatmaDone: 'أتممت ختمة — تقبّل الله', markSurah: 'أتممت السورة',
@@ -176,6 +199,29 @@
       adhanNote: 'The adhan plays while the app is open. Pick a sound below.',
       prayerNote: 'Times are calculated astronomically for your city and refresh every day.',
       wird: 'Daily wird', wirdTarget: "Today's target", openWird: 'Open wird',
+      wdTab: 'Wird', wdLength: 'Wird length', wdLengthHint: 'minutes a day',
+      wdMinShort: 'min', wdOfTarget: 'of {0} min', wdDoneToday: "Today's wird is done",
+      wdStart: 'Start the wird', wdMarkDone: 'Mark it done', wdDoneMarked: 'Wird done',
+      wdStreak: 'day streak', wdStreakOne: 'day streak', wdWeek: 'Last 7 days', wdBest: 'Best streak: {0}',
+      wdRemind: 'Wird reminder', wdRemindAt: 'Reminder time',
+      wdRemindNote: 'If the day passes and the wird is still unread, you get a reminder at this time.',
+      wdNote: 'Time counts while you read in the mushaf inside the app. Read elsewhere and mark the wird done yourself.',
+      wdAvg: 'Daily average', wdBestDay: 'Best day', wdDaysRead: 'Days read',
+      wsLeft: "Today's wird · {0} min left", wsDone: "Today's wird is done ✓",
+      wsDoneTitle: "Today's wird is done", wsDoneNote: 'You read {0} minutes and the wird is complete. Anything more is extra, not the wird.',
+      wsClose: 'Close', wsKeep: 'Keep reading',
+      dlResume: 'Resume download', dlStopNow: 'Stop download', dlGoNow: 'Start download',
+      wdBasisMin: 'Minutes', wdBasisPages: 'Pages', wdPageShort: 'p',
+      wdCustom: 'Custom', wdMinUnit: 'min', wdPageUnit: 'pages', wdSave: 'Save', dlDelete: 'Delete from phone',
+      wdOfPages: 'of {0} pages', wdLengthHintPages: 'pages a day',
+      wsLeftPages: "Today's wird · {0} pages left",
+      wsDoneNotePages: 'You read {0} pages and the wird is complete. Anything more is extra, not the wird.',
+      wdMonth: 'Last 30 days', wdKhatmaPages: '{0} of {1} pages', wdKhatmaPct: '{0}% of the mushaf',
+      dlTitle: 'Download recitations', dlAll: 'Download all', dlClear: 'Delete downloads', dlStop: 'Stop',
+      dlFullSize: 'Full mushaf ≈ {0} MB', dlUsed: '{0} MB · {1} surahs on the phone',
+      dlRunning: 'Downloading {0} of {1}', dlNote: 'Downloaded surahs play with no network and stay after you close the app. The space counts against your phone.',
+      dlCount: '{0} / {1} surahs', dlOf: '{0} / {1} MB', dlSpace: 'on your phone', dlSurahs: 'surahs',
+      dlOnPhone: 'On the phone', dlNow: 'Downloading…', dlReady: 'Offline recitations',
       khatma: 'Khatma', khatmaDays: 'Khatma plan', khatmaProgress: '{0} of {1} verses',
       dayOf: 'Day {0} of {1}', streak: 'Day streak', streakValue: '{0} days',
       ayahsToday: '{0} / {1} verses', khatmaDone: 'You completed a khatma — may Allah accept', markSurah: 'Mark surah read',
@@ -282,10 +328,128 @@
     save('noor.defaults3123', true);
   }
 
+  /* v3.12.29 — the daily wird, back at his request with the three things he
+     asked for: a length he sets himself, a reminder on the days it is still
+     unread, and a streak. The length is minutes actually read in the mushaf. */
+  var WIRD_TARGETS = [5, 10, 15, 20, 30, 45, 60, 90];
+  var WIRD_PAGE_TARGETS = [1, 2, 3, 5, 10, 15, 20, 30];
   var wird = load('noor.wird', null);
-  if (!wird) wird = { start: todayKey(), days: 30, date: todayKey(), todayAyahs: 0, total: 0, history: {}, khatmas: 0 };
-  if (wird.date !== todayKey()) { wird.date = todayKey(); wird.todayAyahs = 0; }
-  function wirdTarget() { return Math.ceil(6236 / (wird.days || 30)); }
+  if (!wird || typeof wird !== 'object') wird = {};
+  if (!wird.history || typeof wird.history !== 'object') wird.history = {};
+  if (!wird.done || typeof wird.done !== 'object') wird.done = {};
+  if (!wird.seen || typeof wird.seen !== 'object') wird.seen = {};
+  if (WIRD_TARGETS.indexOf(+wird.target) === -1) wird.target = 10;
+  if (typeof wird.todaySec !== 'number') wird.todaySec = 0;
+  if (typeof wird.bonus !== 'number') wird.bonus = 0;
+  if (wird.basis !== 'pages' && wird.basis !== 'min') wird.basis = 'min';
+  if (!wird.pagesTarget) wird.pagesTarget = 5;
+  if (!wird.pageSet || typeof wird.pageSet !== 'object') wird.pageSet = { date: todayKey(), pages: {} };
+  if (typeof wird.best !== 'number') wird.best = 0;
+  if (typeof wird.remindOn !== 'boolean') wird.remindOn = false;
+  if (!/^[0-2]\d:[0-5]\d$/.test(wird.remindAt || '')) wird.remindAt = '20:00';
+
+  function wirdTargetSec() { return Math.max(1, +wird.target || 10) * 60; }
+  function wirdSecToday() { return Math.max(0, (+wird.todaySec || 0) + (+wird.bonus || 0)); }
+  /* v3.12.33 — the wird has two bases: a length of time, or a number of pages.
+     One setting, one ring, one streak, one session bar; only the unit changes. */
+  function wirdByPages() { return wird.basis === 'pages'; }
+  function wirdPagesTarget() { return Math.max(1, +wird.pagesTarget || 1); }
+  function wirdPagesToday() {
+    var set = wird.pageSet || {};
+    if (set.date !== todayKey()) return 0;
+    var n = 0;
+    for (var k in (set.pages || {})) if (set.pages.hasOwnProperty(k)) n++;
+    return n;
+  }
+  function wirdNeed() { return wirdByPages() ? wirdPagesTarget() : (+wird.target || 10); }
+  function wirdHave() { return wirdByPages() ? wirdPagesToday() : Math.floor(wirdSecToday() / 60); }
+  function wirdFrac() {
+    if (wirdDoneToday()) return 1;
+    return wirdByPages()
+      ? Math.min(1, wirdPagesToday() / wirdPagesTarget())
+      : Math.min(1, wirdSecToday() / wirdTargetSec());
+  }
+  function wirdDoneToday() {
+    var hit = wirdByPages()
+      ? wirdPagesToday() >= wirdPagesTarget()
+      : wirdSecToday() >= wirdTargetSec();
+    return hit || wird.doneByHand === todayKey();
+  }
+  function wirdSecOn(key) {
+    return key === todayKey() ? wirdSecToday() : Math.max(0, +wird.history[key] || 0);
+  }
+  /* A day joins the streak once it was finished, and it stays finished even if
+     he raises the wird length later: the day is recorded when it is met, not
+     re-judged against whatever the length is today. */
+  function wirdDoneOn(key) {
+    if (key === todayKey()) return wirdDoneToday() || wird.done[key] === 1;
+    return wird.done[key] === 1;
+  }
+  function wirdStreak() {
+    var n = 0, d = new Date();
+    if (!wirdDoneOn(todayKey())) d.setDate(d.getDate() - 1);
+    for (var i = 0; i < 400; i++) {
+      if (wirdDoneOn(todayKey(d))) { n++; d.setDate(d.getDate() - 1); } else break;
+    }
+    return n;
+  }
+  function wirdRollover() {
+    if (wird.date === todayKey()) return false;
+    if (wird.date && wirdSecToday() > 0) wird.history[wird.date] = Math.round(wirdSecToday());
+    wird.date = todayKey();
+    wird.todaySec = 0;
+    wird.bonus = 0;
+    wird.doneByHand = '';
+    wird.pageSet = { date: todayKey(), pages: {} };
+    return true;
+  }
+  var wirdPushed = '';
+  function pushWirdReminder(force) {
+    if (!NATIVE || !NATIVE.wirdReminder) return;
+    var sig = (wird.remindOn ? '1' : '0') + '|' + wird.remindAt + '|' + (wirdDoneToday() ? '1' : '0') + '|' + (+wird.target || 10);
+    if (!force && sig === wirdPushed) return;
+    wirdPushed = sig;
+    var hm = (wird.remindAt || '20:00').split(':');
+    try { NATIVE.wirdReminder(!!wird.remindOn, +hm[0] || 20, +hm[1] || 0, wirdDoneToday(), +wird.target || 10); } catch (e) {}
+  }
+  function wirdSave() {
+    wirdRollover();
+    if (wirdSecToday() > 0) wird.history[wird.date] = Math.round(wirdSecToday());
+    if (wirdDoneToday()) wird.done[wird.date] = 1;
+    var st = wirdStreak();
+    if (st > wird.best) wird.best = st;
+    save('noor.wird', wird);
+    pushWirdReminder();
+  }
+  /* the clock that turns time spent on a mushaf page into the day's wird */
+  var WC = { timer: 0, last: 0, idle: 0, pending: 0 };
+  function wirdOnReadingRoute() {
+    var p = (location.hash || '').replace(/^#\/?/, '').split('/');
+    return p[0] === 'quran' && (p[1] === 'page' || /^\d+$/.test(p[1] || ''));
+  }
+  function wirdClockOn() {
+    if (WC.timer) return;
+    WC.last = Date.now(); WC.idle = 0;
+    WC.timer = setInterval(wirdTick, 1000);
+  }
+  function wirdClockOff() {
+    if (WC.timer) { clearInterval(WC.timer); WC.timer = 0; }
+    if (WC.pending) { WC.pending = 0; wirdSave(); }
+  }
+  function wirdTouched() { WC.idle = 0; }
+  function wirdTick() {
+    var now = Date.now();
+    var dt = Math.min(3, Math.max(0, Math.round((now - WC.last) / 1000)));
+    WC.last = now;
+    if (document.hidden || !wirdOnReadingRoute()) return;
+    WC.idle += dt;
+    if (WC.idle > 75) return;  /* page left open: stop counting after a minute with no touch */
+    wirdRollover();
+    wird.todaySec += dt;
+    WC.pending += dt;
+    if (WC.pending >= 10) { WC.pending = 0; wirdSave(); }
+    checkWirdSession();
+  }
 
   var azkarState = load('noor.azkar', { date: todayKey(), counts: {} });
   if (azkarState.date !== todayKey()) azkarState = { date: todayKey(), counts: {} };
@@ -443,17 +607,6 @@
   }
 
   /* ------------------------------------------------------------------- home */
-  function wirdStats() {
-    var hist = wird.history || {};
-    var streak = 0, d = new Date();
-    for (var i = 0; i < 400; i++) {
-      var k = todayKey(d);
-      var v = (k === todayKey()) ? wird.todayAyahs : (hist[k] || 0);
-      if (v > 0) { streak++; d.setDate(d.getDate() - 1); } else break;
-    }
-    return streak;
-  }
-
   function prayerExtras() {
     var t0 = todayTimes();
     var ymd = ymdIn(S.city.tz, new Date(Date.now() + 86400000));
@@ -609,13 +762,6 @@
     var t0 = todayTimes();
     var np = nextPrayer();
     var ex = prayerExtras();
-    var target = wirdTarget();
-    var todayPct = Math.min(100, Math.round(wird.todayAyahs / target * 100));
-    var khatmaPct = Math.min(100, Math.round(wird.total / 6236 * 100));
-    var dayNo = Math.min(wird.days || 30, Math.floor((new Date(todayKey()) - new Date(wird.start)) / 86400000) + 1);
-    if (!isFinite(dayNo) || dayNo < 1) dayNo = 1;
-    var streak = wirdStats();
-
     var rows = PRAYERS.map(function (k) {
       var on = np.key === k;
       return '<div class="p-row' + (on ? ' next' : '') + '">' +
@@ -893,6 +1039,18 @@
   function setFab(html) {
     var host = $('#fabHost');
     if (host) host.innerHTML = html || '';
+    if (!html) setFabAway(false);
+  }
+
+  /* v3.12.35 — the floating reciter button steps out of the way while the
+     custom wird field is open, so the keyboard never lifts it over the field,
+     and comes back exactly as it was when that field closes or saves */
+  function setFabAway(away) {
+    document.body.classList.toggle('fab-away', !!away);
+  }
+  function syncWirdFab() {
+    var crow = $('#wdCustomRow');
+    setFabAway(!!(crow && !crow.hidden));
   }
 
   function reciterFab() {
@@ -904,14 +1062,296 @@
       '<span class="rf-go"><svg><use href="#i-chevron"/></svg></span></button>';
   }
 
+
+  /* ------------------------------------------------------- offline recitations
+     v3.12.30: a surah downloaded once plays with no network and stays on the
+     phone. Files live in the app's own folder, so uninstalling removes them and
+     no permission is needed. The native side does the downloading. */
+  var RECDL = { rid: '', timer: 0, lastHave: -1, lastSurah: 0, paused: false, pausedAt: 0, job: null };
+
+  /* v3.12.35 — a download job remembers what it was asked to fetch, and only
+     that. A single-surah tap stays a single surah through stop and start;
+     only "تنزيل الكل" ever queues the whole reciter. */
+  function recJobLoad() {
+    try {
+      var j = JSON.parse(localStorage.getItem('noor.recjob') || 'null');
+      if (j && j.rid && j.list && j.list.length) RECDL.job = j;
+    } catch (e) {}
+  }
+  function recJobSave() {
+    try {
+      if (RECDL.job) localStorage.setItem('noor.recjob', JSON.stringify(RECDL.job));
+      else localStorage.removeItem('noor.recjob');
+    } catch (e) {}
+  }
+  function recJobSet(rid, list) {
+    RECDL.job = { rid: rid, list: list.slice(0) };
+    recJobSave();
+  }
+  function recJobFor(rid) {
+    if (!RECDL.job || RECDL.job.rid !== rid) return null;
+    return RECDL.job.list;
+  }
+  function recJobClear(rid) {
+    if (RECDL.job && (!rid || RECDL.job.rid === rid)) { RECDL.job = null; recJobSave(); }
+  }
+  /* true when every surah the job asked for is already on the phone */
+  function recJobDone(rid) {
+    var list = recJobFor(rid);
+    if (!list) return true;
+    var have = recHave(rid);
+    for (var i = 0; i < list.length; i++) if (!have[list[i]]) return false;
+    return true;
+  }
+  recJobLoad();
+
+  function recNative() { return (NATIVE && NATIVE.recFiles) ? NATIVE : null; }
+  function recHave(rid) {
+    var out = {};
+    var n = recNative();
+    if (!n) return out;
+    try {
+      var a = JSON.parse(n.recFiles(rid) || '[]');
+      for (var i = 0; i < a.length; i++) out[a[i]] = 1;
+    } catch (e) {}
+    return out;
+  }
+  function recCount(rid) {
+    var have = recHave(rid), n = 0;
+    for (var k in have) if (have.hasOwnProperty(k)) n++;
+    return n;
+  }
+  function recBytes(rid) {
+    var n = recNative();
+    if (!n) return 0;
+    try { return +n.recBytes(rid) || 0; } catch (e) { return 0; }
+  }
+  function recRunning() {
+    var n = recNative();
+    if (!n) return false;
+    try { return !!n.recRunning(); } catch (e) { return false; }
+  }
+  function recState(rid) {
+    var n = recNative();
+    if (!n || !n.recState) return null;
+    try { return JSON.parse(n.recState(rid) || 'null'); } catch (e) { return null; }
+  }
+  function recMb(bytes) { return num(Math.max(0, Math.round(bytes / 1048576))); }
+
+  /* the marker next to the reciter's name in the picker */
+  function recBadge(rid) {
+    var have = recCount(rid);
+    if (recRunning() && recStatusRid() === rid) return '<span class="rd-n">' + num(have) + '</span>';
+    if (have >= 114) return '<svg><use href="#i-check"/></svg>';
+    if (have > 0) return '<span class="rd-n">' + num(have) + '</span>';
+    return '<svg><use href="#i-dl"/></svg>';
+  }
+  function recStatusRid() {
+    var n = recNative();
+    if (!n) return '';
+    try { var st = String(n.recStatus() || ''); return st.split(':')[0]; } catch (e) { return ''; }
+  }
+
+  function openRecDownload(rid) {
+    RECDL.rid = rid;
+    RECDL.lastHave = -1;
+    RECDL.lastSurah = 0;
+    RECDL.paused = false;
+    /* a job whose surahs are all here is forgotten, so the sheet offers
+       "تنزيل الكل" and not a resume that has nothing left to do */
+    if (recJobFor(rid) && recJobDone(rid)) recJobClear(rid);
+    drawRecDownload();
+    recPoll(true);
+  }
+
+  /* v3.12.34 — what sits at the end of a surah row:
+     nothing when it is not on the phone (tap the row to fetch it), the stop or
+     start pill while that file is being written, and once it is there a check
+     with a delete button of its own. A tap on the row itself never deletes. */
+  function rowAct(rid, surah, got, busy, held) {
+    if (busy) return '<button class="dl-stop" data-dlstop="1">' + t('dlStopNow') + '</button>';
+    if (held) return '<button class="dl-stop go" data-dlresume="1">' + t('dlGoNow') + '</button>';
+    if (got) {
+      /* the check that replaced the old "على التليفون" words is the disc itself;
+         the only thing at this end is the delete button */
+      return '<button class="dl-del" data-dldel="' + rid + '|' + surah + '" aria-label="' + esc(t('dlDelete')) + '">' +
+        '<svg><use href="#i-trash"/></svg></button>';
+    }
+    return '';
+  }
+
+  function dlActsHTML(rid, running, n) {
+    return (running
+      ? '<button class="btn ghost" data-dlstop="1">' + t('dlStop') + '</button>'
+      : (recJobFor(rid)
+          ? '<button class="btn gold" data-dlresume="1">' + t('dlResume') + '</button>'
+          : '<button class="btn gold" data-dlall="' + rid + '">' + t('dlAll') + '</button>')) +
+      (n ? '<button class="btn ghost" data-dlclear="' + rid + '">' + t('dlClear') + '</button>' : '');
+  }
+
+  /* v3.12.36 — every change inside the sheet is written onto the node that owns
+     it: the control row, the ring, and the one row that changed. The sheet is
+     never rebuilt, so a stop, a start or a delete leaves him exactly where he
+     was, same scroll, same place in the list. */
+  function syncDlSheet(rid) {
+    rid = rid || RECDL.rid;
+    var wrap = $('#sheetWrap');
+    if (!rid || !wrap || !wrap.classList.contains('open')) return;
+    var st = recState(rid) || {};
+    var have = recHave(rid), n = 0;
+    for (var k in have) if (have.hasOwnProperty(k)) n++;
+    var running = !!(st.running && st.rid === rid && !RECDL.paused);
+    var C = 2 * Math.PI * 52;
+    var frac = running && st.total ? (n + Math.min(1, st.done / st.total)) / 114 : n / 114;
+    var arc = $('#dlArc');
+    if (arc) {
+      var off = (C * (1 - frac)).toFixed(1);
+      if (arc.getAttribute('stroke-dashoffset') !== off) arc.setAttribute('stroke-dashoffset', off);
+    }
+    var pct = $('#dlPct');
+    if (pct) {
+      var pt = num(Math.round(frac * 100)) + '٪';
+      if (pct.textContent !== pt) pct.textContent = pt;
+    }
+    var cnt = $('#dlCnt');
+    if (cnt) {
+      var ct = t('dlCount', num(n), num(114));
+      if (cnt.textContent !== ct) cnt.textContent = ct;
+    }
+    var mb = $('#dlMb');
+    if (mb) {
+      var shown = st.bytes || 0;
+      if (running && st.total) shown += st.done;
+      var mt = t('dlOf', recMb(shown), num(recMbOf(rid) || 0));
+      if (mb.textContent !== mt) mb.textContent = mt;
+    }
+    var acts = wrap.querySelector('.dl-acts');
+    if (acts) {
+      var ah = dlActsHTML(rid, running, n);
+      if (acts.innerHTML !== ah) acts.innerHTML = ah;
+    }
+    var rows = wrap.querySelectorAll('.dl-row');
+    for (var i = 0; i < rows.length; i++) {
+      var parts = rows[i].getAttribute('data-dlsurah').split('|');
+      var su = +parts[1], got = !!have[su];
+      var busy = running && st.surah === su;
+      var held = !running && RECDL.paused && RECDL.pausedAt === su;
+      if (got !== rows[i].classList.contains('on')) rows[i].classList.toggle('on', got);
+      if (busy !== rows[i].classList.contains('busy')) rows[i].classList.toggle('busy', busy);
+      if (held !== rows[i].classList.contains('held')) rows[i].classList.toggle('held', held);
+      if (!got && rows[i].classList.contains('del')) rows[i].classList.remove('del');
+      var slot = rows[i].querySelector('.dl-act');
+      if (slot) {
+        var want = rowAct(rid, su, got, busy, held);
+        if (slot.innerHTML !== want) slot.innerHTML = want;
+      }
+    }
+  }
+
+  /* the sheet is drawn once; everything after that is a value written onto the
+     node that owns it, so the bar moves without the list being rebuilt */
+  function drawRecDownload(quiet) {
+    var rid = RECDL.rid, rc = null;
+    for (var i = 0; i < RECITERS.length; i++) if (RECITERS[i].id === rid) rc = RECITERS[i];
+    if (!rc) return;
+    var have = recHave(rid), n = 0;
+    for (var k in have) if (have.hasOwnProperty(k)) n++;
+    var st = recState(rid);
+    var running = !!(st && st.running && st.rid === rid && !RECDL.paused);
+    var frac = running && st.total ? (n + Math.min(1, st.done / st.total)) / 114 : n / 114;
+    var C = 2 * Math.PI * 52;
+    var rows = QURAN.surahs.map(function (su, idx) {
+      var got = !!have[su.id];
+      var busy = running && st.surah === su.id;
+      var held = !running && RECDL.paused && RECDL.pausedAt === su.id;
+      return '<div class="dl-row' + (got ? ' on' : '') + (busy ? ' busy' : '') + (held ? ' held' : '') + '" data-dlsurah="' + rid + '|' + su.id + '" style="--i:' + Math.min(idx, 18) + '">' +
+        '<span class="dl-disc">' +
+          '<svg class="dl-dr" viewBox="0 0 40 40"><circle class="dl-dtrack" cx="20" cy="20" r="17"/>' +
+          '<circle class="dl-darc" cx="20" cy="20" r="17" stroke-dasharray="' + (2 * Math.PI * 17).toFixed(1) + '" stroke-dashoffset="' + (2 * Math.PI * 17).toFixed(1) + '"/></svg>' +
+          '<svg class="dl-dic"><use href="#i-dl"/></svg>' +
+          '<svg class="dl-dck"><use href="#i-check"/></svg>' +
+        '</span>' +
+        '<span class="dl-main"><span class="dl-name">' + esc(su.name) + '</span>' +
+          '<span class="dl-sub">' + num(su.count) + ' ' + t('ayahWord') + '</span></span>' +
+        '<span class="dl-act">' + rowAct(rid, su.id, got, busy, held) + '</span>' +
+      '</div>';
+    }).join('');
+
+    openSheet(sheetHead(t('dlTitle'), (S.lang === 'ar' ? rc.ar : rc.en) + ' · ' + (S.lang === 'ar' ? rc.sub_ar : rc.sub_en)) +
+      '<div class="dl-hero">' +
+        '<div class="dl-ring">' +
+          '<svg viewBox="0 0 120 120"><circle class="dl-rtrack" cx="60" cy="60" r="52"/>' +
+          '<circle class="dl-rarc" id="dlArc" cx="60" cy="60" r="52" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + (C * (1 - frac)).toFixed(1) + '"/></svg>' +
+          '<div class="dl-rcenter"><b id="dlPct">' + num(Math.round(frac * 100)) + '٪</b>' +
+            '<span>' + t('dlSurahs') + '</span></div>' +
+        '</div>' +
+        '<div class="dl-hmeta"><b id="dlCnt">' + t('dlCount', num(n), num(114)) + '</b>' +
+          '<span id="dlMb">' + t('dlOf', recMb(st ? st.bytes : recBytes(rid)), num(rc.mb)) + '</span>' +
+          '<span class="dl-space">' + t('dlSpace') + '</span></div>' +
+      '</div>' +
+      '<div class="dl-acts">' + dlActsHTML(rid, running, n) + '</div>' +
+      '<div class="dl-list' + (quiet ? ' no-anim' : '') + '">' + rows + '</div>');
+  }
+
+  /* every 120 ms while a download runs: real bytes from the native thread */
+  function recPoll(on) {
+    if (RECDL.timer) { clearInterval(RECDL.timer); RECDL.timer = 0; }
+    if (!on) return;
+    RECDL.timer = setInterval(recTick, 120);
+  }
+
+  function recTick() {
+    var rid = RECDL.rid;
+    if (!rid || !$('#sheetWrap') || !$('#sheetWrap').classList.contains('open')) { recPoll(false); return; }
+    var st = recState(rid);
+    if (!st) return;
+    var running = !!st.running && st.rid === rid;
+    if (!running && recJobDone(rid)) recJobClear(rid);
+    syncDlSheet(rid);
+    /* the row being written carries its own arc, driven by that file's bytes */
+    if (running && st.surah) {
+      var busyRow = document.querySelector('#sheetWrap [data-dlsurah="' + rid + '|' + st.surah + '"]');
+      if (busyRow) {
+        var f = st.total ? Math.min(1, st.done / st.total) : 0;
+        var darc = busyRow.querySelector('.dl-darc');
+        if (darc) darc.setAttribute('stroke-dashoffset', ((2 * Math.PI * 17) * (1 - f)).toFixed(1));
+        busyRow.style.setProperty('--p', f.toFixed(3));
+      }
+    }
+    RECDL.lastHave = st.have;
+    RECDL.lastSurah = st.surah;
+    if (!running) recPoll(false);
+  }
+  function recMbOf(rid) {
+    for (var i = 0; i < RECITERS.length; i++) if (RECITERS[i].id === rid) return RECITERS[i].mb;
+    return 0;
+  }
+
+  function recStart(rid, surahs) {
+    var n = recNative();
+    if (!n || !n.recStart) return;
+    var rc = null;
+    for (var i = 0; i < RECITERS.length; i++) if (RECITERS[i].id === rid) rc = RECITERS[i];
+    if (!rc) return;
+    try { n.recStart(rid, rc.server, surahs.join(',')); } catch (e) {}
+    recJobSet(rid, surahs);
+    RECDL.lastHave = -1;
+    recPoll(true);
+  }
+
   function openReciterPicker() {
     var rows = RECITERS.map(function (r) {
       var on = r.id === S.reciter;
-      return '<button class="rec-pick' + (on ? ' active' : '') + '" data-reciter="' + r.id + '">' +
-        '<span class="rp-main"><span class="rp-name">' + esc(S.lang === 'ar' ? r.ar : r.en) + '</span>' +
-          '<span class="rp-sub">' + esc(S.lang === 'ar' ? r.sub_ar : r.sub_en) + '</span></span>' +
-        (on ? '<span class="rp-tick"><svg><use href="#i-check"/></svg></span>' : '') +
-      '</button>';
+      var have = recCount(r.id);
+      return '<div class="rec-row">' +
+        '<button class="rec-pick' + (on ? ' active' : '') + '" data-reciter="' + r.id + '">' +
+          '<span class="rp-main"><span class="rp-name">' + esc(S.lang === 'ar' ? r.ar : r.en) + '</span>' +
+            '<span class="rp-sub">' + esc(S.lang === 'ar' ? r.sub_ar : r.sub_en) + '</span></span>' +
+          (on ? '<span class="rp-tick"><svg><use href="#i-check"/></svg></span>' : '') +
+        '</button>' +
+        '<button class="rec-dl' + (have ? ' on' : '') + '" data-recdl="' + r.id + '" aria-label="' + esc(t('dlTitle')) + '">' +
+          recBadge(r.id) + '</button>' +
+      '</div>';
     }).join('');
     openSheet(sheetHead(t('reciter'), t('reciterNote')) + '<div class="rec-pick-list">' + rows + '</div>');
   }
@@ -1135,7 +1575,7 @@
   /* v3.12.17: switching between the surah list and the juz list swaps only the
      list itself, so nothing reloads and the search box keeps what was typed */
   function switchQuranTab(tab) {
-    if (tab !== 'surahs' && tab !== 'juz') return;
+    if (tab !== 'surahs' && tab !== 'juz' && tab !== 'wird') return;
     if (tab === S.quranTab) return;
     S.quranTab = tab;
     var segs = view.querySelectorAll('.quran-seg [data-qt]');
@@ -1144,10 +1584,262 @@
     }
     var body = document.getElementById('qbody');
     if (!body) { renderQuranIndex(); return; }
+    if (tab === 'wird') {
+      wirdRollover();
+      body.innerHTML = wirdHTML();
+      bindWirdInputs();
+      pushWirdReminder();
+      return;
+    }
     body.innerHTML = tab === 'juz'
       ? '<div class="juz-list">' + juzStarts().map(juzRowHTML).join('') + '</div>'
       : '<div class="section-title">' + t('tabQuran') + '</div>' +
         '<div class="surah-list" id="slist">' + QURAN.surahs.map(surahRow).join('') + '</div>';
+  }
+
+  /* ---------------------------------------------------------------- the wird */
+  var WD_DAYS_AR = ['الأحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'];
+  var WD_DAYS_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+
+  /* v3.12.30 — the wird grows three things a daily Quran habit needs: how much
+     of the mushaf he has actually opened (a khatma measure that cannot be
+     faked), a month of days instead of a week, and the week's own numbers. */
+  function wirdPagesSeen() {
+    var seen = wird.seen || {}, n = 0;
+    for (var k in seen) if (seen.hasOwnProperty(k) && seen[k]) n++;
+    return n;
+  }
+  function wirdMarkPage(page) {
+    if (!page) return;
+    if (!wird.seen || typeof wird.seen !== 'object') wird.seen = {};
+    var changed = false;
+    if (!wird.seen[page]) {
+      wird.seen[page] = 1;
+      changed = true;
+    }
+    if (!wird.pageSet || typeof wird.pageSet !== 'object') wird.pageSet = { date: todayKey(), pages: {} };
+    if (wird.pageSet.date !== todayKey()) wird.pageSet = { date: todayKey(), pages: {} };
+    if (!wird.pageSet.pages[page]) {
+      wird.pageSet.pages[page] = 1;
+      changed = true;
+    }
+    if (changed) save('noor.wird', wird);
+  }
+  function wirdWeekStats() {
+    var sum = 0, best = 0, days = 0;
+    for (var i = 0; i < 7; i++) {
+      var d = new Date();
+      d.setDate(d.getDate() - i);
+      var sec = wirdSecOn(todayKey(d));
+      sum += sec;
+      if (sec > best) best = sec;
+      if (sec > 0) days++;
+    }
+    return { avg: Math.round(sum / 7 / 60), best: Math.round(best / 60), days: days };
+  }
+  function wirdMonthHTML() {
+    var cells = '', d = new Date();
+    var start = new Date();
+    start.setDate(start.getDate() - 29);
+    for (var i = 0; i < 30; i++) {
+      var day = new Date(start.getTime());
+      day.setDate(start.getDate() + i);
+      var k = todayKey(day);
+      var sec = wirdSecOn(k);
+      var lvl = 0;
+      if (sec > 0) lvl = 1;
+      if (sec >= wirdTargetSec() * 0.5) lvl = 2;
+      if (wirdDoneOn(k)) lvl = 3;
+      cells += '<i class="wd-cell l' + lvl + (k === todayKey() ? ' today' : '') + '" title="' + esc(k) + '"></i>';
+    }
+    return '<div class="wd-month">' + cells + '</div>';
+  }
+
+  function wirdHTML() {
+    var done = wirdDoneToday();
+    var have = wirdHave();
+    var need = wirdNeed();
+    var streak = wirdStreak();
+    var best = Math.max(streak, +wird.best || 0);
+    var C = 2 * Math.PI * 92;
+    var off = C * (1 - wirdFrac());
+    var days = S.lang === 'ar' ? WD_DAYS_AR : WD_DAYS_EN;
+    var week = wirdWeekStats();
+    var pagesSeen = wirdPagesSeen();
+    var khatmaPct = Math.min(100, Math.round(pagesSeen / 604 * 100));
+    var bars = '';
+    for (var i = 6; i >= 0; i--) {
+      var d = new Date();
+      d.setDate(d.getDate() - i);
+      var s = wirdSecOn(todayKey(d));
+      var full = wirdDoneOn(todayKey(d));
+      var hgt = s ? Math.max(8, Math.min(100, Math.round(s / wirdTargetSec() * 100))) : 4;
+      bars += '<div class="wd-day' + (i === 0 ? ' today' : '') + (full ? ' full' : '') + '">' +
+        '<div class="wd-bar"><i style="height:' + hgt + '%"></i></div>' +
+        '<span>' + days[d.getDay()] + '</span></div>';
+    }
+    var basisSeg = '<div class="segmented small wd-basis">' +
+      '<button class="seg-item' + (wirdByPages() ? '' : ' active') + '" data-act="wird-basis" data-wb="min">' + t('wdBasisMin') + '</button>' +
+      '<button class="seg-item' + (wirdByPages() ? ' active' : '') + '" data-act="wird-basis" data-wb="pages">' + t('wdBasisPages') + '</button>' +
+      '</div>';
+    var presets = wirdByPages() ? WIRD_PAGE_TARGETS : WIRD_TARGETS;
+    var curVal = wirdByPages() ? wirdPagesTarget() : (+wird.target || 10);
+    var chips = presets.map(function (m) {
+      return '<button class="wd-chip' + (curVal === m ? ' active' : '') + '" data-act="wird-target" data-wt="' + m + '">' +
+        num(m) + ' <i>' + t(wirdByPages() ? 'wdPageShort' : 'wdMinShort') + '</i></button>';
+    }).join('');
+    if (presets.indexOf(curVal) === -1) {
+      chips += '<button class="wd-chip active" data-act="wird-custom">' +
+        num(curVal) + ' <i>' + t(wirdByPages() ? 'wdPageShort' : 'wdMinShort') + '</i></button>';
+    }
+    chips += '<button class="wd-chip custom" data-act="wird-custom">+ ' + t('wdCustom') + '</button>';
+    return '<div class="wd-wrap">' +
+      '<section class="card wd-hero">' +
+        '<div class="wd-ring">' +
+          '<svg class="ring-svg" viewBox="0 0 200 200">' +
+            '<defs><linearGradient id="wdGold" x1="0" y1="0" x2="1" y2="1">' +
+              '<stop offset="0%" stop-color="#F3DCA0"/><stop offset="60%" stop-color="#D9B24C"/><stop offset="100%" stop-color="#C1912A"/>' +
+            '</linearGradient></defs>' +
+            '<circle class="ring-track" cx="100" cy="100" r="92"/>' +
+            '<circle class="ring-prog wd-prog" cx="100" cy="100" r="92" stroke="url(#wdGold)" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"/>' +
+          '</svg>' +
+          '<div class="wd-center">' +
+            '<span class="wd-big">' + num(have) + '</span>' +
+            '<span class="wd-of">' + (done ? t('wdDoneToday') : t(wirdByPages() ? 'wdOfPages' : 'wdOfTarget', num(need))) + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="wd-streak' + (streak ? ' on' : '') + '">' +
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 0.67s0.74 2.65 0.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l0.03-0.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5 0.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-0.36 3.6-1.21 4.62-2.58 0.39 1.29 0.59 2.65 0.59 4.04 0 2.65-2.15 4.8-4.8 4.8z" fill="currentColor"/></svg>' +
+          '<b>' + num(streak) + '</b><span>' + t(streak === 1 ? 'wdStreakOne' : 'wdStreak') + '</span>' +
+        '</div>' +
+        '<div class="wd-actions">' +
+          '<button class="btn gold" data-act="wird-start"><svg><use href="#i-book"/></svg>' + t('wdStart') + '</button>' +
+          (done
+            ? '<span class="btn ghost wd-done-mark">' + t('wdDoneMarked') + '</span>'
+            : '<button class="btn ghost" data-act="wird-done">' + t('wdMarkDone') + '</button>') +
+        '</div>' +
+      '</section>' +
+      '<section class="card">' +
+        '<div class="card-head"><h3>' + t('wdLength') + '</h3><span class="wd-hint">' + t(wirdByPages() ? 'wdLengthHintPages' : 'wdLengthHint') + '</span></div>' +
+        basisSeg +
+        '<div class="wd-chips">' + chips + '</div>' +
+        '<div class="wd-custom" id="wdCustomRow" hidden>' +
+          '<input id="wdCustomVal" type="number" inputmode="numeric" min="1" max="604" value="' + curVal + '">' +
+          '<span class="wd-custom-u">' + t(wirdByPages() ? 'wdPageUnit' : 'wdMinUnit') + '</span>' +
+          '<button class="btn gold" data-act="wird-custom-save">' + t('wdSave') + '</button>' +
+        '</div>' +
+      '</section>' +
+      '<section class="card">' +
+        '<div class="card-head"><h3>' + t('wdRemind') + '</h3>' +
+          '<button class="switch' + (wird.remindOn ? ' on' : '') + '" data-act="wird-remind" aria-checked="' + (wird.remindOn ? 'true' : 'false') + '"><span></span></button></div>' +
+        '<div class="wd-time-row' + (wird.remindOn ? '' : ' off') + '">' +
+          '<label for="wirdTime">' + t('wdRemindAt') + '</label>' +
+          '<input id="wirdTime" type="time" value="' + esc(wird.remindAt) + '"' + (wird.remindOn ? '' : ' disabled') + '>' +
+        '</div>' +
+        '<p class="note">' + t('wdRemindNote') + '</p>' +
+      '</section>' +
+      '<section class="card">' +
+        '<div class="card-head"><h3>' + t('wdWeek') + '</h3><span class="wd-hint">' + t('wdBest', num(best)) + '</span></div>' +
+        '<div class="wd-bars">' + bars + '</div>' +
+        '<div class="wd-stats">' +
+          '<div class="wd-stat"><b>' + num(week.avg) + '</b><span>' + t('wdAvg') + '</span></div>' +
+          '<div class="wd-stat"><b>' + num(week.best) + '</b><span>' + t('wdBestDay') + '</span></div>' +
+          '<div class="wd-stat"><b>' + num(week.days) + '</b><span>' + t('wdDaysRead') + '</span></div>' +
+        '</div>' +
+      '</section>' +
+      '<section class="card">' +
+        '<div class="card-head"><h3>' + t('wdMonth') + '</h3>' +
+          '<span class="wd-hint">' + t('wdKhatmaPct', num(khatmaPct)) + '</span></div>' +
+        wirdMonthHTML() +
+        '<div class="wd-khatma"><div class="wd-kbar"><i style="width:' + khatmaPct + '%"></i></div>' +
+          '<span>' + t('wdKhatmaPages', num(pagesSeen), num(604)) + '</span></div>' +
+      '</section>' +
+      '<p class="source-note">' + t('wdNote') + '</p>' +
+    '</div>';
+  }
+
+  function bindWirdInputs() {
+    var ti = $('#wirdTime');
+    if (!ti) return;
+    ti.addEventListener('change', function () {
+      var v = ti.value || '';
+      if (!/^[0-2]\d:[0-5]\d$/.test(v)) return;
+      wird.remindAt = v;
+      wirdSave();
+      pushWirdReminder(true);
+    });
+  }
+
+  function refreshWirdPage() {
+    var body = document.getElementById('qbody');
+    if (!body || S.quranTab !== 'wird') return;
+    body.innerHTML = wirdHTML();
+    bindWirdInputs();
+    syncWirdFab();
+  }
+
+  /* v3.12.32 — "ابدأ الورد" opens a session, not the whole mushaf.
+     The session carries today's remaining wird on a slim bar over the reader,
+     counts it down as he reads, and when the day's wird is met it says so and
+     stops counting: reading past it becomes an explicit choice, never a slip. */
+  var WS = { on: false, done: false };
+
+  function wirdLeftSec() { return Math.max(0, wirdTargetSec() - wirdSecToday()); }
+
+  function startWirdSession() {
+    wirdRollover();
+    if (wirdDoneToday()) { openWirdFinished(); return; }
+    WS.on = true;
+    WS.done = false;
+    var p = (reading && reading.page) ? reading.page : (MUSHAF.surahPage[1] || 1);
+    go('#/quran/page/' + p);
+    drawSessionBar();
+  }
+
+  function endWirdSession(keepReading) {
+    WS.on = false;
+    WS.done = false;
+    var bar = $('#wdSess');
+    if (bar) bar.hidden = true;
+    if (!keepReading && S.tab === 'quran') go('#/quran/wird');
+  }
+
+  function drawSessionBar() {
+    var bar = $('#wdSess');
+    if (!bar) return;
+    bar.hidden = !WS.on;
+    if (!WS.on) return;
+    var done = wirdDoneToday();
+    bar.classList.toggle('done', done);
+    var txt = $('#wsTxt');
+    if (!txt) return;
+    if (done) {
+      txt.textContent = t('wsDone');
+    } else if (wirdByPages()) {
+      txt.textContent = t('wsLeftPages', num(Math.max(0, wirdPagesTarget() - wirdPagesToday())));
+    } else {
+      txt.textContent = t('wsLeft', num(Math.ceil(wirdLeftSec() / 60)));
+    }
+  }
+
+  /* called from the reading clock: the moment the day's wird is met */
+  function checkWirdSession() {
+    if (!WS.on || WS.done) return;
+    if (!wirdDoneToday()) return;
+    WS.done = true;
+    drawSessionBar();
+    vibrate(35);
+    openWirdFinished();
+  }
+
+  function openWirdFinished() {
+    var mins = wirdByPages() ? wirdPagesToday() : Math.round(wirdSecToday() / 60);
+    openSheet(sheetHead(t('wsDoneTitle'), t(wirdByPages() ? 'wsDoneNotePages' : 'wsDoneNote', num(mins))) +
+      '<div class="row-btns">' +
+        '<button class="btn gold" data-act="wird-end">' + t('wsClose') + '</button>' +
+        '<button class="btn ghost" data-act="wird-keep">' + t('wsKeep') + '</button>' +
+      '</div>');
   }
 
   function renderQuranIndex() {
@@ -1163,33 +1855,35 @@
         '<span class="mk-go"><svg><use href="#i-chevron"/></svg></span></button>';
     }
     var isJuz = S.quranTab === 'juz';
-    var body = isJuz
-      ? '<div class="juz-list">' + juzStarts().map(juzRowHTML).join('') + '</div>'
-      : '<div class="section-title">' + t('tabQuran') + '</div>' +
-        '<div class="surah-list" id="slist">' + QURAN.surahs.map(surahRow).join('') + '</div>';
+    var isWird = S.quranTab === 'wird';
+    var body = isWird
+      ? wirdHTML()
+      : (isJuz
+        ? '<div class="juz-list">' + juzStarts().map(juzRowHTML).join('') + '</div>'
+        : '<div class="section-title">' + t('tabQuran') + '</div>' +
+          '<div class="surah-list" id="slist">' + QURAN.surahs.map(surahRow).join('') + '</div>');
     var html = '<div class="page quran-index">' +
       '<div class="searchbar"><svg><use href="#i-search"/></svg>' +
       '<input id="q" type="search" inputmode="search" placeholder="' + t('searchAll') + '" autocomplete="off"></div>' +
       resumeCard() + markChip +
       '<div id="qresults"></div>' +
       '<div id="qdefault">' +
-        '<div class="segmented quran-seg">' +
-          '<button class="seg-item' + (isJuz ? '' : ' active') + '" data-qt="surahs">' + t('surahsIndex') + '</button>' +
+        '<div class="segmented quran-seg three">' +
+          '<button class="seg-item' + (!isJuz && !isWird ? ' active' : '') + '" data-qt="surahs">' + t('surahsIndex') + '</button>' +
           '<button class="seg-item' + (isJuz ? ' active' : '') + '" data-qt="juz">' + t('juzIndex') + '</button>' +
+          '<button class="seg-item' + (isWird ? ' active' : '') + '" data-qt="wird">' + t('wdTab') + '</button>' +
         '</div>' +
         '<div id="qbody">' + body + '</div>' +
       '<p class="source-note">' + t('quranNote') + '</p></div></div>';
     view.innerHTML = html;
     setFab(reciterFab());
     view.scrollTop = 0;
+    if (isWird) { bindWirdInputs(); pushWirdReminder(); syncWirdFab(); }
 
-    var input = $('#q');
-    var timer = null;
-    input.addEventListener('input', function () {
-      clearTimeout(timer);
-      timer = setTimeout(function () { runSearch(input.value.trim()); }, 120);
-    });
+    /* v3.12.31: bound once on the document (see the search listener below), so
+       repainting the index can never stack a second handler on the same box */
 
+    window.__quranSearch = runSearch;
     function runSearch(q) {
       var res = $('#qresults'), def = $('#qdefault');
       if (!q) { res.innerHTML = ''; def.hidden = false; return; }
@@ -1432,6 +2126,8 @@
     var pg = MUSHAF.pages[pageNo - 1];
     if (!pg) return renderQuranIndex();
     MF.page = pageNo;
+    wirdClockOn();
+    wirdMarkPage(pageNo);
     S.surah = +pg.a.split(':')[0];
     var hs = QURAN.surahs[S.surah - 1];
     var frame = $('#mfFrame');
@@ -1607,7 +2303,7 @@
 
   /* -------------------------------------------------------------- recitation */
   var audioEl = null;
-  var A = { surah: 0, playing: false, ready: false };
+  var A = { surah: 0, playing: false, ready: false, local: false };
 
   function ensureAudio() {
     if (audioEl) return audioEl;
@@ -1622,17 +2318,36 @@
     audioEl.addEventListener('pause', function () { A.playing = false; syncPlayerIcons(); });
     audioEl.addEventListener('play', function () { A.playing = true; syncPlayerIcons(); });
     audioEl.addEventListener('error', function () {
+      /* a downloaded copy that will not open (a cut file, a moved folder) falls
+         back to the stream instead of failing outright */
+      if (A.local && A.surah) {
+        A.local = false;
+        audioEl.src = reciterUrl(reciterObj(), A.surah);
+        audioEl.play().catch(function () { A.playing = false; syncPlayerIcons(); });
+        return;
+      }
       A.playing = false; syncPlayerIcons(); toast(t('errorNet'));
     });
     return audioEl;
   }
 
-  function audioUrl(id) { return reciterUrl(reciterObj(), id); }
+  function audioUrl(id) {
+    var r = reciterObj();
+    if (NATIVE && NATIVE.recPath) {
+      try { var p = NATIVE.recPath(r.id, id); if (p) return p; } catch (e) {}
+    }
+    return reciterUrl(r, id);
+  }
+  function audioLocal(id) {
+    if (!NATIVE || !NATIVE.recPath) return false;
+    try { return !!NATIVE.recPath(reciterObj().id, id); } catch (e) { return false; }
+  }
 
   function playSurah(id) {
     var el = ensureAudio();
     SEEK.on = false;
     A.surah = id;
+    A.local = audioLocal(id);
     el.src = audioUrl(id);
     el.play().then(function () { A.playing = true; syncPlayerIcons(); })
       .catch(function () { A.playing = false; syncPlayerIcons(); toast(t('errorNet')); });
@@ -1834,6 +2549,7 @@
     if (n > total) n = 1;
     if (A.playing) { playSurah(n); return; }
     A.surah = n;
+    A.local = audioLocal(n);
     ensureAudio().src = audioUrl(n);
     showPlayer(true);
     updatePlayer(true);
@@ -2919,6 +3635,22 @@
     toast(t(done ? 'shareCopied' : 'shareBtn'));
   }
 
+  /* v3.12.35 — the background row turns on the moment the grant lands: a short
+     200 ms watch while he is inside the system screens, the native callback the
+     instant he comes back, and nothing left running once it is on */
+  var bgTimer = 0;
+  function bgWatch() {
+    if (bgTimer) clearInterval(bgTimer);
+    var until = Date.now() + 45000;
+    bgTimer = setInterval(function () {
+      updateBgRow();
+      if (bgReady() || Date.now() > until || !$('#bgRow')) {
+        clearInterval(bgTimer);
+        bgTimer = 0;
+      }
+    }, 200);
+  }
+
   function updateBgRow() {
     var row = $('#bgRow');
     if (!row) return;
@@ -2971,8 +3703,58 @@
         pushWidgetConfig();
       }
     }
-    /* v3.12.8: a setting change redraws only its own row. The page is not
-       rebuilt, so nothing flashes and the scroll position stays where it is. */
+    /* v3.12.30: the sheet row updates itself, and the page behind it is redrawn
+       in place so the change is visible the moment it is made */
+    refreshLive();
+  }
+
+
+  /* v3.12.31 — a setting changes the value on the page, and nothing else.
+     The previous version redrew the whole screen, which he rightly called a
+     refresh. This builds the screen the setting would produce into a detached
+     copy and then walks the two trees together, writing only the text (and the
+     odd class or icon reference) that actually differs. No node is replaced
+     when the shape matches, so no image reloads, no list rebuilds, nothing
+     moves, and the scroll position cannot jump. */
+  function patchTree(a, b) {
+    var ac = a.childNodes, bc = b.childNodes, i;
+    for (i = 0; i < bc.length; i++) {
+      var bn = bc[i], an = ac[i];
+      if (!an) { a.appendChild(bn.cloneNode(true)); continue; }
+      if (an.nodeType !== bn.nodeType || an.nodeName !== bn.nodeName) {
+        a.replaceChild(bn.cloneNode(true), an);
+        continue;
+      }
+      if (an.nodeType === 3) {
+        if (an.nodeValue !== bn.nodeValue) an.nodeValue = bn.nodeValue;
+      } else if (an.nodeType === 1) {
+        var ca = an.getAttribute('class'), cb = bn.getAttribute('class');
+        if (ca !== cb) an.setAttribute('class', cb || '');
+        if (an.nodeName === 'USE') {
+          var ha = an.getAttribute('href'), hb = bn.getAttribute('href');
+          if (ha !== hb) an.setAttribute('href', hb);
+        }
+        patchTree(an, bn);
+      }
+    }
+    while (a.childNodes.length > bc.length) a.removeChild(a.lastChild);
+  }
+
+  function refreshLive() {
+    var h = location.hash || '#/home';
+    var p = h.replace(/^#\/?/, '').split('/');
+    if (p[0] === 'quran' && (p[1] === 'page' || /^\d+$/.test(p[1] || ''))) return;
+    /* the page element is the browser's own id global, so it is swapped through
+       window (the file runs in strict mode) */
+    var real = window.view;
+    var tmp = document.createElement('div');
+    var keepSurah = S.surah, keepQTab = S.quranTab;
+    window.view = tmp;
+    try { route(); } catch (e) { window.view = real; return; }
+    window.view = real;
+    S.surah = keepSurah;
+    S.quranTab = keepQTab;
+    try { patchTree(real, tmp); } catch (e) {}
   }
 
   function renderTabs() {
@@ -3018,6 +3800,8 @@
   function route() {
     clearExitPrompt();
     saveReadingPosition();
+    wirdClockOff();
+    if (WS.on) drawSessionBar();
     stopMushafTurn();
     stopQibla();
     closeTafsir();
@@ -3031,6 +3815,7 @@
     renderTabs();
     if (tab === 'home') { renderHome(); return; }
     if (tab === 'quran') {
+      if (parts[1] === 'wird') { S.quranTab = 'wird'; renderQuranIndex(); return; }
       if (parts[1] === 'page' && MUSHAF.pages[(+parts[2]) - 1]) {
         var page = +parts[2];
         renderMushaf(page, reading.page === page ? reading.top : 0, reading.page === page ? reading.left : null);
@@ -3054,11 +3839,36 @@
     if (e.key === 'Escape' || e.key === 'Esc') closeUpdateDialog();
   });
 
+  /* v3.12.31: the Quran search box is bound here, once, not on every render */
+  var qSearchTimer = null;
+  document.addEventListener('input', function (e) {
+    if (!e.target || e.target.id !== 'q') return;
+    var box = e.target;
+    clearTimeout(qSearchTimer);
+    qSearchTimer = setTimeout(function () {
+      if (window.__quranSearch) window.__quranSearch(box.value.trim());
+    }, 120);
+  });
+
+  /* v3.12.29: the wird clock pauses when the reader is left untouched */
+  ['touchstart', 'touchmove', 'keydown', 'wheel'].forEach(function (ev) {
+    document.addEventListener(ev, wirdTouched, { passive: true });
+  });
+  view.addEventListener('scroll', wirdTouched, { passive: true });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      WC.idle = 999;
+      if (WC.pending) { WC.pending = 0; wirdSave(); }
+    } else {
+      WC.idle = 0;
+    }
+  });
+
   document.addEventListener('click', function (e) {
     var el = e.target.closest ? e.target.closest(
       '[data-surah],[data-tab],[data-az],[data-zap],[data-zmore],[data-ph],[data-tg],[data-act],' +
       '[data-azcat],[data-azback],' +
-      '[data-city],[data-method],[data-asr],[data-plan],[data-reciter],[data-play],[data-adhan-key],' +
+      '[data-city],[data-method],[data-asr],[data-plan],[data-reciter],[data-recdl],[data-dlall],[data-dlstop],[data-dlresume],[data-dlclear],[data-dldel],[data-dlsurah],[data-play],[data-adhan-key],' +
       '[data-lang],[data-set],[data-a],[data-open-ayah],[data-del-dhikr],[data-close],[data-tfclose],[data-qt],[data-juzpage],[data-dlg-close],' +
       '[data-az-up],[data-az-down],[data-z-up],[data-z-down],#resetBtn,#resetTodayBtn,#resetTotalBtn,#tapArea'
     ) : null;
@@ -3092,6 +3902,75 @@
       if (act === 'adhan-test') { playAdhan(); return; }
       if (act === 'adhan-stop') { stopAdhan(); return; }
       if (act === 'mark-read') { addRead(+el.getAttribute('data-n')); return; }
+      if (act === 'wird-target') {
+        var wm = +el.getAttribute('data-wt');
+        if (wirdByPages()) {
+          if (WIRD_PAGE_TARGETS.indexOf(wm) === -1) return;
+          wird.pagesTarget = wm;
+        } else {
+          if (WIRD_TARGETS.indexOf(wm) === -1) return;
+          wird.target = wm;
+        }
+        wirdSave();
+        refreshWirdPage();
+        return;
+      }
+      if (act === 'wird-custom') {
+        var crow = $('#wdCustomRow');
+        if (!crow) return;
+        crow.hidden = !crow.hidden;
+        if (!crow.hidden) {
+          var cin = $('#wdCustomVal');
+          if (cin) { cin.value = wirdByPages() ? wirdPagesTarget() : (+wird.target || 10); cin.focus(); cin.select(); }
+        }
+        syncWirdFab();
+        return;
+      }
+      if (act === 'wird-custom-save') {
+        var vin = $('#wdCustomVal');
+        var val = Math.round(+((vin && vin.value) || 0));
+        if (!val || val < 1) { syncWirdFab(); return; }
+        if (wirdByPages()) {
+          wird.pagesTarget = Math.min(604, val);
+        } else {
+          wird.target = Math.min(600, val);
+        }
+        wirdSave();
+        refreshWirdPage();
+        return;
+      }
+      if (act === 'wird-basis') {
+        var wb = el.getAttribute('data-wb');
+        if (wb !== 'min' && wb !== 'pages') return;
+        wird.basis = wb;
+        wirdSave();
+        refreshWirdPage();
+        return;
+      }
+      if (act === 'wird-remind') {
+        wird.remindOn = !wird.remindOn;
+        el.classList.toggle('on', wird.remindOn);
+        el.setAttribute('aria-checked', wird.remindOn ? 'true' : 'false');
+        var wtr = view.querySelector('.wd-time-row'), wti = $('#wirdTime');
+        if (wtr) wtr.classList.toggle('off', !wird.remindOn);
+        if (wti) wti.disabled = !wird.remindOn;
+        if (wird.remindOn && NATIVE && NATIVE.requestNotifications) { try { NATIVE.requestNotifications(); } catch (e) {} }
+        wirdSave();
+        return;
+      }
+      if (act === 'wird-done') {
+        if (wirdByPages()) {
+          wird.doneByHand = todayKey();
+        } else {
+          wird.bonus = Math.max(0, wirdTargetSec() - (+wird.todaySec || 0));
+        }
+        wirdSave();
+        refreshWirdPage();
+        return;
+      }
+      if (act === 'wird-start') { startWirdSession(); return; }
+      if (act === 'wird-end') { closeSheet(); endWirdSession(false); return; }
+      if (act === 'wird-keep') { closeSheet(); endWirdSession(true); return; }
       if (act === 'rem-morning') {
         S.remindMorning = !S.remindMorning; settings.remindMorning = S.remindMorning;
         save('noor.settings', settings); el.classList.toggle('on', S.remindMorning);
@@ -3146,9 +4025,11 @@
         return;
       }
       if (act === 'share-app') { shareApp(); return; }
+      if (act === 'egg-check') { eggCheck(); return; }
+      if (act === 'egg-close') { eggClose(); return; }
       if (act === 'bg-allow') {
         if (NATIVE && NATIVE.requestBackground) NATIVE.requestBackground();
-        setTimeout(updateBgRow, 1200);
+        bgWatch();
         return;
       }
       if (act === 'rec-picker') { openReciterPicker(); return; }
@@ -3171,6 +4052,7 @@
       var chips = view.querySelectorAll('[data-adhan-key]');
       for (var i = 0; i < chips.length; i++) chips[i].classList.toggle('active', chips[i] === el);
       pushWidgetConfig();
+      refreshLive();
       return;
     }
 
@@ -3178,7 +4060,7 @@
       S.city = CITIES[+el.getAttribute('data-city')];
       settings.city = S.city; save('noor.settings', settings);
       PT_CACHE = { key: '', times: null };
-      closeSheet(); renderHome(); pushWidgetConfig();
+      closeSheet(); refreshLive(); pushWidgetConfig();
       return;
     }
     if (el.hasAttribute('data-method')) {
@@ -3188,6 +4070,7 @@
       var ms = el.parentNode.querySelectorAll('[data-method]');
       for (var j = 0; j < ms.length; j++) ms[j].classList.toggle('active', ms[j] === el);
       pushWidgetConfig();
+      refreshLive();
       return;
     }
     if (el.hasAttribute('data-asr')) {
@@ -3197,6 +4080,7 @@
       var as = el.parentNode.querySelectorAll('[data-asr]');
       for (var q = 0; q < as.length; q++) as[q].classList.toggle('active', as[q] === el);
       pushWidgetConfig();
+      refreshLive();
       return;
     }
     if (el.hasAttribute('data-plan')) {
@@ -3231,6 +4115,61 @@
     }
     if (el.hasAttribute('data-reciter')) {
       selectReciter(el.getAttribute('data-reciter'));
+      return;
+    }
+    if (el.hasAttribute('data-recdl')) { openRecDownload(el.getAttribute('data-recdl')); return; }
+    if (el.hasAttribute('data-dlall')) {
+      var all = [];
+      for (var dq = 1; dq <= 114; dq++) all.push(dq);
+      RECDL.paused = false;
+      RECDL.pausedAt = 0;
+      recStart(el.getAttribute('data-dlall'), all);
+      syncDlSheet();
+      return;
+    }
+    if (el.hasAttribute('data-dlstop')) {
+      var st0 = recState(RECDL.rid);
+      RECDL.pausedAt = st0 && st0.surah ? st0.surah : (RECDL.lastSurah || 0);
+      RECDL.paused = true;
+      try { NATIVE.recStop(); } catch (e) {}
+      recPoll(false);
+      syncDlSheet();
+      return;
+    }
+    if (el.hasAttribute('data-dlresume')) {
+      /* v3.12.35: resume the job that was asked for, never a bigger one */
+      RECDL.paused = false;
+      var jl = recJobFor(RECDL.rid);
+      if (!jl && RECDL.pausedAt) jl = [RECDL.pausedAt];
+      if (jl) recStart(RECDL.rid, jl);
+      RECDL.pausedAt = 0;
+      syncDlSheet();
+      return;
+    }
+    if (el.hasAttribute('data-dlclear')) {
+      var cr = el.getAttribute('data-dlclear');
+      try { NATIVE.recDeleteAll(cr); } catch (e) {}
+      syncDlSheet();
+      return;
+    }
+    if (el.hasAttribute('data-dlsurah')) {
+      if (el.classList.contains('busy') || el.classList.contains('held') || el.classList.contains('on')) return;
+      var dp = el.getAttribute('data-dlsurah').split('|');
+      var drid = dp[0], dsn = +dp[1];
+      var lbl = el.querySelector('.dl-act');
+      if (lbl) lbl.innerHTML = rowAct(drid, dsn, false, true, false);
+      el.classList.add('busy');
+      RECDL.paused = false;
+      RECDL.pausedAt = 0;
+      recStart(drid, [dsn]);
+      return;
+    }
+    if (el.hasAttribute('data-dldel')) {
+      var dd = el.getAttribute('data-dldel').split('|');
+      var rowEl = el.closest('.dl-row');
+      if (rowEl) rowEl.classList.add('del');
+      try { NATIVE.recDelete(dd[0], +dd[1]); } catch (e) {}
+      setTimeout(function () { syncDlSheet(); }, 220);
       return;
     }
     if (el.hasAttribute('data-play')) {
@@ -3450,6 +4389,79 @@
     return true;
   };
 
+  /* v3.12.36 — the white heart beside the name: a long press asks for the
+     password, and the right one shows his message. A wrong one only says it is
+     wrong. The heart is the only mark on screen; nothing else hints at it. */
+  function eggClose() {
+    var w = $('#dlgWrap');
+    if (!w) return;
+    w.classList.remove('open', 'egg');
+    w.setAttribute('aria-hidden', 'true');
+  }
+
+  function eggAsk() {
+    var w = $('#dlgWrap');
+    if (!w) return;
+    w.classList.add('egg');
+    $('#dlgTitle').textContent = 'كلمة السر';
+    $('#dlgBody').innerHTML =
+      '<span class="egg-in"><input id="eggPass" type="tel" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="—"></span>' +
+      '<span class="egg-err" id="eggErr"></span>';
+    $('#dlgActs').innerHTML =
+      '<button class="dlg-btn gold" data-act="egg-check">دخول</button>' +
+      '<button class="dlg-btn ghost" data-act="egg-close">إغلاق</button>';
+    w.classList.add('open');
+    w.setAttribute('aria-hidden', 'false');
+    var inp = $('#eggPass');
+    if (inp) setTimeout(function () { try { inp.focus(); } catch (e) {} }, 80);
+  }
+
+  function eggShow() {
+    var w = $('#dlgWrap');
+    if (!w) return;
+    w.classList.add('egg');
+    $('#dlgTitle').textContent = '';
+    $('#dlgBody').innerHTML =
+      '<span class="egg-msg">' +
+        '<span class="egg-l1">وصل الشخص الـ VIP اللي هو أكيد ميوووش</span>' +
+        '<span class="egg-l1">ودي دعوة VIP من وليد للشخص الـ VIP 💚</span>' +
+        '<span class="egg-quote">«ربنا ييسرلك امورك و يشرحلك صدرك و يفتحلك أبواب الخير و التوفيق من حيث لا تحتسبي و يصرف عنك كل سوء و مكروه و يرزقك الجنة بغير حساب ولا سابقة عذاب»</span>' +
+      '</span>';
+    $('#dlgActs').innerHTML = '<button class="dlg-btn gold" data-act="egg-close">اللهم آمين</button>';
+    w.classList.add('open');
+    w.setAttribute('aria-hidden', 'false');
+  }
+
+  (function () {
+    var h = $('#sadaqaHeart');
+    if (!h) return;
+    var t0 = 0;
+    function cancel() { if (t0) { clearTimeout(t0); t0 = 0; } }
+    h.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      cancel();
+      t0 = setTimeout(function () { t0 = 0; eggAsk(); }, 650);
+    });
+    h.addEventListener('pointerup', cancel);
+    h.addEventListener('pointerleave', cancel);
+    h.addEventListener('pointercancel', cancel);
+    h.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter') return;
+      var ip = document.getElementById('eggPass');
+      if (ip && document.activeElement === ip) { e.preventDefault(); eggCheck(); }
+    });
+  })();
+
+  function eggCheck() {
+    var ip = $('#eggPass');
+    var v = ip ? String(ip.value).replace(/\s/g, '') : '';
+    if (v === '2923') { eggShow(); return; }
+    var er = $('#eggErr');
+    if (er) er.textContent = 'كلمة السر غلط';
+    if (ip) { ip.value = ''; try { ip.focus(); } catch (e) {} }
+  }
+
   window.addEventListener('hashchange', route);
   window.addEventListener('keydown', function (e) {
     if (!$('#mfFrame') || $('#sheetWrap').classList.contains('open')) return;
@@ -3489,4 +4501,25 @@
     if (!document.hidden) { checkSchedule(); tickCountdown(); autoCheckUpdate(); updateBgRow(); }
     else { saveReadingPosition(); clearExitPrompt(); }
   });
+
+  /* v3.12.34: the moment Android answers a permission request, the rows that
+     depend on it are redrawn — no waiting for a poll or for the app to come back */
+  window.__permChanged = function () {
+    try { updateBgRow(); } catch (e) {}
+    try { if (bgTimer && bgReady()) { clearInterval(bgTimer); bgTimer = 0; } } catch (e) {}
+    try { applyNotif(); } catch (e) {}
+    try {
+      var sw = document.querySelector('[data-act="wird-remind"]');
+      if (sw) {
+        sw.classList.toggle('on', !!wird.remindOn);
+        sw.setAttribute('aria-checked', wird.remindOn ? 'true' : 'false');
+      }
+      pushWirdReminder(true);
+    } catch (e) {}
+  };
+
+  /* v3.12.29: the wird reminder is armed by the page, so every launch hands the
+     saved state to the native side once — a new day, a reinstall or a settings
+     change can never leave the alarm pointing at the wrong day */
+  setTimeout(function () { pushWirdReminder(true); }, 800);
 })();

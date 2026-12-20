@@ -62,6 +62,8 @@ public class MainActivity extends Activity {
 
     private WebView web;
     private boolean readerFullscreen;
+    /* v3.12.29: a wird reminder opens the app on the wird itself */
+    private String pendingGo;
     private MediaPlayer adhan;
     private GeolocationPermissions.Callback geoCallback;
     private String geoOrigin;
@@ -119,6 +121,17 @@ public class MainActivity extends Activity {
 
         web.setWebViewClient(new WebViewClient() {
             @Override
+            public void onPageFinished(WebView v, String url) {
+                if (pendingGo == null) return;
+                String go = pendingGo;
+                pendingGo = null;
+                try {
+                    v.evaluateJavascript("location.hash='#/quran/" + go + "'", null);
+                } catch (Throwable ignored) {
+                }
+            }
+
+            @Override
             public boolean shouldOverrideUrlLoading(WebView v, String url) {
                 return openExternally(Uri.parse(url));
             }
@@ -150,8 +163,22 @@ public class MainActivity extends Activity {
 
         web.addJavascriptInterface(new Bridge(), "Native");
         setContentView(web);
+        pendingGo = getIntent() == null ? null : getIntent().getStringExtra("go");
         web.loadUrl("file:///android_asset/index.html");
         checkForUpdate(false);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        try {
+            setIntent(intent);
+            String go = intent == null ? null : intent.getStringExtra("go");
+            if (go != null && web != null) {
+                web.evaluateJavascript("location.hash='#/quran/" + go + "'", null);
+            }
+        } catch (Throwable ignored) {
+        }
     }
 
     /* -------------------------------------------------- v3.12.14 update notice
@@ -344,6 +371,30 @@ public class MainActivity extends Activity {
             geoCallback = null;
             geoOrigin = null;
         }
+    
+        /* v3.12.34: tell the page the answer straight away, so a switch that
+           depends on the permission turns on the moment it is granted */
+        notifyPermChanged();
+    }
+
+    /* v3.12.35: one place that tells the page to re-read the permissions.
+       Called when Android answers a request, when the app comes back from the
+       system screens (exact alarms, battery), and when the window regains
+       focus — so the tick appears at once instead of after a poll. */
+    private void notifyPermChanged() {
+        if (web == null) return;
+        try {
+            web.post(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        web.evaluateJavascript("window.__permChanged && window.__permChanged();", null);
+                    } catch (Throwable ignored) {
+                    }
+                }
+            });
+        } catch (Throwable ignored) {
+        }
     }
 
     private boolean openExternally(Uri uri) {
@@ -415,6 +466,7 @@ public class MainActivity extends Activity {
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus && readerFullscreen) applyReaderFullscreen();
+        if (hasFocus) notifyPermChanged();
     }
 
     /* ---------------------------------------------------------- v3.12.6 qibla */
@@ -732,6 +784,89 @@ public class MainActivity extends Activity {
             }
         }
 
+        /* v3.12.30: offline recitations — the page asks, this side downloads and
+           answers where each surah lives on disk. */
+        @JavascriptInterface
+        public String recFiles(String rid) {
+            return RecDownloader.files(MainActivity.this, rid);
+        }
+
+        @JavascriptInterface
+        public long recBytes(String rid) {
+            return RecDownloader.bytes(MainActivity.this, rid);
+        }
+
+        @JavascriptInterface
+        public boolean recRunning() {
+            return RecDownloader.running();
+        }
+
+        @JavascriptInterface
+        public String recStatus() {
+            return RecDownloader.status();
+        }
+
+        @JavascriptInterface
+        public String recPath(String rid, int surah) {
+            return RecDownloader.path(MainActivity.this, rid, surah);
+        }
+
+        @JavascriptInterface
+        public void recStart(String rid, String server, String csv) {
+            try {
+                if (csv == null || csv.length() == 0) return;
+                String[] parts = csv.split(",");
+                int[] list = new int[parts.length];
+                int n = 0;
+                for (String part : parts) {
+                    try {
+                        int v = Integer.parseInt(part.trim());
+                        if (v >= 1 && v <= 114) list[n++] = v;
+                    } catch (Throwable ignored) {
+                    }
+                }
+                if (n == 0) return;
+                int[] out = new int[n];
+                System.arraycopy(list, 0, out, 0, n);
+                RecDownloader.start(MainActivity.this, rid, server, out);
+            } catch (Throwable ignored) {
+            }
+        }
+
+        @JavascriptInterface
+        public String recState(String rid) {
+            return RecDownloader.state(MainActivity.this, rid);
+        }
+
+        @JavascriptInterface
+        public void recStop() {
+            try {
+                RecDownloader.stop();
+            } catch (Throwable ignored) {
+            }
+        }
+
+        @JavascriptInterface
+        public void recDelete(String rid, int surah) {
+            RecDownloader.delete(MainActivity.this, rid, surah);
+        }
+
+        @JavascriptInterface
+        public void recDeleteAll(String rid) {
+            RecDownloader.deleteAll(MainActivity.this, rid);
+        }
+
+        /* v3.12.29: the wird page owns the settings; this hands them to the
+           receiver that arms the daily reminder. */
+        @JavascriptInterface
+        public void wirdReminder(final boolean on, final int hour, final int minute,
+                                 final boolean doneToday, final int targetMin) {
+            try {
+                WirdAlarms.configure(MainActivity.this, on, hour, minute, doneToday, targetMin);
+            } catch (Throwable ignored) {
+            }
+        }
+
         @JavascriptInterface
         public void startQibla() {
             startQiblaSensors();
@@ -921,6 +1056,7 @@ public class MainActivity extends Activity {
         super.onResume();
         try { PrayerAlarms.reschedule(this); } catch (Throwable ignored) {}
         if (web != null) web.onResume();
+        notifyPermChanged();
         if (qiblaWanted) startQiblaSensors();
     }
 
