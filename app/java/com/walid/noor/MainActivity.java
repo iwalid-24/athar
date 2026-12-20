@@ -91,6 +91,25 @@ public class MainActivity extends Activity {
         getWindow().setBackgroundDrawableResource(R.color.app_bg_dark);
         applySystemBars(true);
 
+        /* v3.12.40: presses on the media notification come back here and into
+           the page, which is where the audio actually lives */
+        PlayerService.setSink(new PlayerService.Sink() {
+            @Override
+            public void onCommand(final String cmd) {
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (web == null) return;
+                        try {
+                            web.evaluateJavascript(
+                                    "window.__mediaCmd && window.__mediaCmd('" + cmd + "')", null);
+                        } catch (Throwable ignored) {
+                        }
+                    }
+                });
+            }
+        });
+
         web = new WebView(this);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -784,6 +803,28 @@ public class MainActivity extends Activity {
             }
         }
 
+        /* v3.12.40: the recitation in the notification shade and on the lock
+           screen. The page keeps the sound; this side owns the media session,
+           the notification and the transport buttons, and hands every press
+           back to the page. */
+        @JavascriptInterface
+        public void mediaState(final String title, final String sub, final boolean playing,
+                               final long posMs, final long durMs, final int surahNo,
+                               final String meta) {
+            try {
+                PlayerService.push(MainActivity.this, title, sub, playing, posMs, durMs, surahNo, meta);
+            } catch (Throwable ignored) {
+            }
+        }
+
+        @JavascriptInterface
+        public void mediaStop() {
+            try {
+                PlayerService.stopPlayer(MainActivity.this);
+            } catch (Throwable ignored) {
+            }
+        }
+
         /* v3.12.30: offline recitations — the page asks, this side downloads and
            answers where each surah lives on disk. */
         @JavascriptInterface
@@ -1063,6 +1104,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         stopAdhanInternal();
+        PlayerService.setSink(null);
         super.onDestroy();
     }
 }

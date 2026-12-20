@@ -2315,8 +2315,8 @@
       A.playing = false; syncPlayerIcons();
       if (A.surah && A.surah < QURAN.surahs.length) playSurah(A.surah + 1);
     });
-    audioEl.addEventListener('pause', function () { A.playing = false; syncPlayerIcons(); });
-    audioEl.addEventListener('play', function () { A.playing = true; syncPlayerIcons(); });
+    audioEl.addEventListener('pause', function () { A.playing = false; syncPlayerIcons(); mediaPush(true); });
+    audioEl.addEventListener('play', function () { A.playing = true; syncPlayerIcons(); mediaPush(true); });
     audioEl.addEventListener('error', function () {
       /* a downloaded copy that will not open (a cut file, a moved folder) falls
          back to the stream instead of failing outright */
@@ -2330,6 +2330,47 @@
     });
     return audioEl;
   }
+
+  /* v3.12.40 — the media notification. What is playing goes to Android, which
+     draws the shade and lock-screen player; its buttons come back here as
+     window.__mediaCmd. The page keeps the sound, so nothing changes about how
+     a surah plays. */
+  var mediaAt = 0;
+  function mediaSurah() {
+    for (var i = 0; i < QURAN.surahs.length; i++) if (QURAN.surahs[i].id === A.surah) return QURAN.surahs[i];
+    return null;
+  }
+  function mediaPush(force) {
+    if (!NATIVE || !NATIVE.mediaState || !A.surah) return;
+    var now = Date.now();
+    if (!force && now - mediaAt < 900) return;
+    mediaAt = now;
+    var su = mediaSurah(), r = reciterObj(), el = audioEl;
+    try {
+      var nm = su ? ((S.lang === 'ar' ? 'سورة ' : 'Surah ') + su.name) : '';
+      var meta = su ? (num(su.count) + ' ' + t('ayahWord')) : '';
+      NATIVE.mediaState(nm, S.lang === 'ar' ? r.ar : r.en, !!A.playing,
+        el ? Math.round((el.currentTime || 0) * 1000) : 0,
+        el ? Math.round((el.duration || 0) * 1000) : 0,
+        A.surah || 0, meta);
+    } catch (e) {}
+  }
+  function mediaOff() {
+    if (!NATIVE || !NATIVE.mediaStop) return;
+    try { NATIVE.mediaStop(); } catch (e) {}
+  }
+  window.__mediaCmd = function (cmd) {
+    if (cmd === 'play') {
+      if (!A.surah) return;
+      ensureAudio().play().catch(function () {});
+    } else if (cmd === 'pause') {
+      if (audioEl && !audioEl.paused) audioEl.pause();
+    } else if (cmd === 'next') {
+      if (A.surah && A.surah < QURAN.surahs.length) playSurah(A.surah + 1);
+    } else if (cmd === 'prev') {
+      if (A.surah > 1) playSurah(A.surah - 1);
+    }
+  };
 
   function audioUrl(id) {
     var r = reciterObj();
@@ -2479,6 +2520,7 @@
     if (!SEEK.on) paintSeek(dur ? (cur / dur) : 0, dur, cur);
     $('#plDur').textContent = dur ? num(fmtSec(dur)) : '—';
     syncPlayerIcons();
+    mediaPush(false);
   }
 
   function syncPlayerIcons() {
@@ -4347,6 +4389,7 @@
     A.playing = false;
     A.surah = 0;
     showPlayer(false);
+    mediaOff();
     refreshAudioList();
   });
 

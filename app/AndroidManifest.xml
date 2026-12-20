@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.walid.noor"
-    android:versionCode="60"
-    android:versionName="3.12.39">
+    android:versionCode="62"
+    android:versionName="3.12.41">
 
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.INTERNET" />
@@ -83,6 +83,11 @@
 
         <service
             android:name=".AdhanService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
+        <service
+            android:name=".PlayerService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
