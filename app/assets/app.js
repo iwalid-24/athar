@@ -104,6 +104,8 @@
       shareNote: 'صورة الآية تُحفظ وتُفتح قائمة المشاركة', shareFailed: 'تعذّرت المشاركة',
       /* reminders */
       reminders: 'تنبيهات الأذكار', remindMorning: 'تنبيه أذكار الصباح', remindEvening: 'تنبيه أذكار المساء',
+      remindersNote: 'تنبيه الصباح بعد الفجر بنص ساعة، والمساء بعد المغرب بربع ساعة.',
+      notifDenied: 'الإشعارات مقفولة من النظام، فالتنبيهات مش هتوصل.',
       remindNote: 'التنبيه يظهر مرة واحدة يوميًا بعد الفجر وبعد العصر والتطبيق مفتوح.',
       on: 'مفعّل', off: 'متوقف',
       saved: 'تم الحفظ',
@@ -125,7 +127,7 @@
       nightFrom: 'الليل من المغرب إلى الفجر', until: 'حتى',
       /* adhan page */
       adhanPage: 'الأذان', adhanFor: 'تشغيل الأذان لكل صلاة', adhanSounds: 'أصوات الأذان',
-      adhanPageNote: 'الأذان يشتغل حتى والتطبيق مقفول أو الشاشة مقفولة، مرة واحدة لكل صلاة. لو ما اشتغلش، اضغط «اسمح» في الإعدادات.',
+      adhanPageNote: 'الأذان يشتغل حتى والتطبيق مقفول أو الشاشة مقفولة، مرة واحدة لكل صلاة. لو التنبيه مش بيوصل، اقفل المفتاح وشغّله تاني عشان إذن الإشعارات يظهر.',
       perPrayer: 'صلوات الأذان', testSound: 'تجربة', playingNow: 'يُشغَّل الآن',
       /* widget */
       widget: 'ويدجت مواقيت الصلاة', widgetNote: 'أضف الودجت من شاشة الهاتف الرئيسية: اضغط مطولًا على الشاشة ثم الودجت واختر أثر.',
@@ -234,6 +236,8 @@
       shareAyah: 'Share ayah as image', copyAyah: 'Copy ayah', copied: 'Ayah copied',
       shareNote: 'The image is saved and the share sheet opens', shareFailed: 'Sharing failed',
       reminders: 'Azkar reminders', remindMorning: 'Morning azkar reminder', remindEvening: 'Evening azkar reminder',
+      remindersNote: 'Morning reminder half an hour after Fajr, evening one a quarter of an hour after Maghrib.',
+      notifDenied: 'Notifications are off in the system, so reminders cannot arrive.',
       remindNote: 'Reminders appear once a day after Fajr and after Asr while the app is open.',
       on: 'On', off: 'Off',
       saved: 'Saved',
@@ -250,7 +254,7 @@
       witr: 'Witr', witrRange: 'After Isha until Fajr', bestTime: 'Best in the last third',
       nightFrom: 'Night runs from Maghrib to Fajr', until: 'until',
       adhanPage: 'Adhan', adhanFor: 'Play adhan for each prayer', adhanSounds: 'Adhan sounds',
-      adhanPageNote: 'The adhan plays even with the app or the screen closed, once per prayer. If it does not, tap "Allow" in Settings.',
+      adhanPageNote: 'The adhan plays even with the app or the screen closed, once per prayer. If no notification arrives, switch this off and on again so the notification permission can be asked for.',
       perPrayer: 'Prayers', testSound: 'Preview', playingNow: 'Playing',
       widget: 'Prayer times widget', widgetNote: 'Add the widget from your home screen: long-press the screen, choose Widgets, then Athar.',
       hijri: 'Hijri', gregorian: 'Gregorian',
@@ -577,7 +581,7 @@
         city: cityName(), lat: S.city.lat, lng: S.city.lng, tz: S.city.tz,
         method: S.method, hanafi: S.hanafi, hijri: hijriToday(), alpha: S.widgetAlpha,
         clock: S.clock, digits: S.digits, lang: S.lang, widgetDigits: S.widgetDigits,
-        adhanOn: !!S.adhanOn, notifOn: !!S.notifOn, adhanKey: S.adhanKey,
+        adhanOn: !!S.adhanOn, notifOn: !!(S.adhanOn || S.remindMorning || S.remindEvening), adhanKey: S.adhanKey,
         remindMorning: !!S.remindMorning, remindEvening: !!S.remindEvening
       }));
     } catch (e) {}
@@ -2907,6 +2911,9 @@
           '<svg><use href="#i-' + (S.reorder ? 'check' : 'grip') + '"/></svg>' + esc(t(S.reorder ? 'reorderDone' : 'reorder')) +
         '</button>' +
       '</div>' +
+      '<section class="card"><div class="card-head"><h3>' + esc(t('reminders')) + '</h3>' +
+        '<button class="switch' + (azkarNotifOn() ? ' on' : '') + '" data-act="azkar-notif" aria-checked="' + (azkarNotifOn() ? 'true' : 'false') + '"><span></span></button></div>' +
+        '<p class="note" style="margin-top:0">' + esc(t('remindersNote')) + '</p></section>' +
       '<p class="note azcat-hint">' + esc(t(S.reorder ? 'dragHint' : 'azcatHint')) + '</p>' +
       '<div class="azcat-list">' + cards + '</div>' +
       '<p class="source-note">' + esc(t('azkarNote')) + '</p></div>';
@@ -3540,7 +3547,7 @@
       var t0 = todayTimes();
       var played = playedToday();
 
-      if (S.notifOn && S.adhanOn) {
+      if (S.adhanOn) {
         for (var i = 0; i < SCHED_KEYS.length; i++) {
           var k = SCHED_KEYS[i], at = t0[k];
           if (!at) continue;
@@ -3553,14 +3560,14 @@
         }
       }
 
-      if (S.notifOn && S.remindMorning && t0.fajr) {
+      if (S.remindMorning && t0.fajr) {
         var mAt = t0.fajr.getTime() + 30 * 60000;
         if (now >= mAt && now - mAt < 60000 && played.keys.indexOf('rem-m') === -1) {
           markPlayed('rem-m');
           notifyAzkar(t('morning'));
         }
       }
-      if (S.notifOn && S.remindEvening && t0.maghrib) {
+      if (S.remindEvening && t0.maghrib) {
         var eAt = t0.maghrib.getTime() + 15 * 60000;
         if (now >= eAt && now - eAt < 60000 && played.keys.indexOf('rem-e') === -1) {
           markPlayed('rem-e');
@@ -3568,6 +3575,38 @@
         }
       }
     } catch (e) {}
+  }
+
+  /* v3.12.42 — every notification switch now asks for the permission itself,
+     in place: flip it on and, if the system has not granted it yet, the dialog
+     comes up right there. If he says no, the switch goes back off and says so. */
+  var notifAsked = 0;
+  function notifAllowed() {
+    try {
+      if (NATIVE && NATIVE.prayerStatus) {
+        var st = JSON.parse(NATIVE.prayerStatus());
+        return !!(st && st.notif);
+      }
+    } catch (e) {}
+    return true;
+  }
+  function askNotif() {
+    if (notifAllowed()) return;
+    notifAsked = Date.now();
+    if (NATIVE && NATIVE.requestNotifications) {
+      try { NATIVE.requestNotifications(); } catch (e) {}
+    }
+  }
+  function azkarNotifOn() {
+    return !!(S.remindMorning || S.remindEvening);
+  }
+  function setAzkarNotif(on) {
+    S.remindMorning = on;
+    S.remindEvening = on;
+    settings.remindMorning = on;
+    settings.remindEvening = on;
+    save('noor.settings', settings);
+    pushWidgetConfig();
   }
 
   function notifyAzkar(which) {
@@ -3620,9 +3659,6 @@
           seg('alpha', S.widgetAlpha, [[0, t('alphaOn'), 'alphaOn'], [1, t('alphaLight'), 'alphaLight'], [2, t('alphaMid'), 'alphaMid'], [4, t('alphaClear'), 'alphaClear']]) + '</div>' +
         '<div class="set-row"><div><div class="set-label" data-t="sWidgetDigits">' + t('sWidgetDigits') + '</div></div>' +
           seg('wdigits', S.widgetDigits, [['ar', t('arDigits'), 'arDigits'], ['en', t('enDigits'), 'enDigits']]) + '</div>' +
-        '<div class="set-row"><div><div class="set-label" data-t="sNotif">' + t('sNotif') + '</div>' +
-          '<div class="set-sub" data-t="sNotifSub">' + t('sNotifSub') + '</div></div>' +
-          seg('notif', S.notifOn ? 'on' : 'off', [['on', t('on'), 'on'], ['off', t('off'), 'off']]) + '</div>' +
         '<div class="bg-row' + (bgOk ? ' ok' : '') + '" id="bgRow">' +
           '<span class="bg-main"><span class="bg-title">' + t('bgTitle') + '</span>' +
             '<span class="set-sub">' + t(bgOk ? 'bgOn' : 'bgSub') + '</span></span>' +
@@ -3727,23 +3763,6 @@
       S.widgetAlpha = +v; settings.widgetAlpha = +v; save('noor.settings', settings); pushWidgetConfig();
     } else if (k === 'wdigits') {
       S.widgetDigits = v; settings.widgetDigits = v; save('noor.settings', settings); pushWidgetConfig();
-    } else if (k === 'notif') {
-      var on = v === 'on';
-      if (on !== S.notifOn) {
-        S.notifOn = on;
-        settings.notifOn = on;
-        if (on) {
-          settings.remindMorning = true;
-          settings.remindEvening = true;
-          S.remindMorning = true;
-          S.remindEvening = true;
-        } else {
-          stopAdhan();
-        }
-        save('noor.settings', settings);
-        applyNotif();
-        pushWidgetConfig();
-      }
     }
     /* v3.12.30: the sheet row updates itself, and the page behind it is redrawn
        in place so the change is visible the moment it is made */
@@ -3818,9 +3837,10 @@
   function applyNotif() {
     var b = $('#btnNotif'), ic = $('#notifIcon');
     if (!b || !ic) return;
-    ic.setAttribute('href', S.notifOn ? '#i-bell' : '#i-bell-off');
-    b.style.color = S.notifOn ? 'var(--gold)' : 'var(--muted-2)';
-    b.setAttribute('aria-pressed', S.notifOn ? 'true' : 'false');
+    var anyOn = !!(S.adhanOn || S.remindMorning || S.remindEvening);
+    ic.setAttribute('href', anyOn ? '#i-bell' : '#i-bell-off');
+    b.style.color = anyOn ? 'var(--gold)' : 'var(--muted-2)';
+    b.setAttribute('aria-pressed', anyOn ? 'true' : 'false');
   }
 
   function applyLang() {
@@ -3938,6 +3958,8 @@
         el.classList.toggle('on', S.adhanOn);
         el.setAttribute('aria-checked', String(S.adhanOn));
         if (!S.adhanOn) stopAdhan();
+        else askNotif();
+        applyNotif();
         pushWidgetConfig();
         return;
       }
@@ -4013,6 +4035,15 @@
       if (act === 'wird-start') { startWirdSession(); return; }
       if (act === 'wird-end') { closeSheet(); endWirdSession(false); return; }
       if (act === 'wird-keep') { closeSheet(); endWirdSession(true); return; }
+      if (act === 'azkar-notif') {
+        var onA = !azkarNotifOn();
+        setAzkarNotif(onA);
+        el.classList.toggle('on', onA);
+        el.setAttribute('aria-checked', String(onA));
+        if (onA) askNotif();
+        applyNotif();
+        return;
+      }
       if (act === 'rem-morning') {
         S.remindMorning = !S.remindMorning; settings.remindMorning = S.remindMorning;
         save('noor.settings', settings); el.classList.toggle('on', S.remindMorning);
@@ -4566,6 +4597,19 @@
      depend on it are redrawn — no waiting for a poll or for the app to come back */
   window.__permChanged = function () {
     try { updateBgRow(); } catch (e) {}
+    try {
+      if (notifAsked && !notifAllowed()) {
+        notifAsked = 0;
+        if (S.adhanOn) { S.adhanOn = false; settings.adhanOn = false; }
+        if (azkarNotifOn()) setAzkarNotif(false);
+        save('noor.settings', settings);
+        applyNotif();
+        try { if (NATIVE && NATIVE.toast) NATIVE.toast(t('notifDenied')); } catch (e) {}
+        route();
+      } else if (notifAllowed()) {
+        notifAsked = 0;
+      }
+    } catch (e) {}
     try { if (bgTimer && bgReady()) { clearInterval(bgTimer); bgTimer = 0; } } catch (e) {}
     try { applyNotif(); } catch (e) {}
     try {
