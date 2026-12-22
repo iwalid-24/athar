@@ -1145,9 +1145,9 @@
   /* the marker next to the reciter's name in the picker */
   function recBadge(rid) {
     var have = recCount(rid);
-    if (recRunning() && recStatusRid() === rid) return '<span class="rd-n">' + num(have) + '</span>';
+    /* v3.12.43 — the count of downloaded surahs is gone from the reciter list;
+       the marker alone says whether the mushaf is here or still to fetch */
     if (have >= 114) return '<svg><use href="#i-check"/></svg>';
-    if (have > 0) return '<span class="rd-n">' + num(have) + '</span>';
     return '<svg><use href="#i-dl"/></svg>';
   }
   function recStatusRid() {
@@ -1593,12 +1593,14 @@
       body.innerHTML = wirdHTML();
       bindWirdInputs();
       pushWirdReminder();
+      setFab('');
       return;
     }
     body.innerHTML = tab === 'juz'
       ? '<div class="juz-list">' + juzStarts().map(juzRowHTML).join('') + '</div>'
       : '<div class="section-title">' + t('tabQuran') + '</div>' +
         '<div class="surah-list" id="slist">' + QURAN.surahs.map(surahRow).join('') + '</div>';
+    setFab(reciterFab());
   }
 
   /* ---------------------------------------------------------------- the wird */
@@ -1665,39 +1667,25 @@
     var have = wirdHave();
     var need = wirdNeed();
     var streak = wirdStreak();
-    var best = Math.max(streak, +wird.best || 0);
     var C = 2 * Math.PI * 92;
     var off = C * (1 - wirdFrac());
-    var days = S.lang === 'ar' ? WD_DAYS_AR : WD_DAYS_EN;
-    var week = wirdWeekStats();
     var pagesSeen = wirdPagesSeen();
     var khatmaPct = Math.min(100, Math.round(pagesSeen / 604 * 100));
-    var bars = '';
-    for (var i = 6; i >= 0; i--) {
-      var d = new Date();
-      d.setDate(d.getDate() - i);
-      var s = wirdSecOn(todayKey(d));
-      var full = wirdDoneOn(todayKey(d));
-      var hgt = s ? Math.max(8, Math.min(100, Math.round(s / wirdTargetSec() * 100))) : 4;
-      bars += '<div class="wd-day' + (i === 0 ? ' today' : '') + (full ? ' full' : '') + '">' +
-        '<div class="wd-bar"><i style="height:' + hgt + '%"></i></div>' +
-        '<span>' + days[d.getDay()] + '</span></div>';
-    }
     var basisSeg = '<div class="segmented small wd-basis">' +
       '<button class="seg-item' + (wirdByPages() ? '' : ' active') + '" data-act="wird-basis" data-wb="min">' + t('wdBasisMin') + '</button>' +
       '<button class="seg-item' + (wirdByPages() ? ' active' : '') + '" data-act="wird-basis" data-wb="pages">' + t('wdBasisPages') + '</button>' +
       '</div>';
     var presets = wirdByPages() ? WIRD_PAGE_TARGETS : WIRD_TARGETS;
     var curVal = wirdByPages() ? wirdPagesTarget() : (+wird.target || 10);
-    var chips = presets.map(function (m) {
+    /* v3.12.43 — تخصيص sits in the presets row itself, in the place of that
+       row's last chip, instead of dropping alone onto a line underneath */
+    var rowPresets = presets.slice(0, -1);
+    var chips = rowPresets.map(function (m) {
       return '<button class="wd-chip' + (curVal === m ? ' active' : '') + '" data-act="wird-target" data-wt="' + m + '">' +
         num(m) + ' <i>' + t(wirdByPages() ? 'wdPageShort' : 'wdMinShort') + '</i></button>';
     }).join('');
-    if (presets.indexOf(curVal) === -1) {
-      chips += '<button class="wd-chip active" data-act="wird-custom">' +
-        num(curVal) + ' <i>' + t(wirdByPages() ? 'wdPageShort' : 'wdMinShort') + '</i></button>';
-    }
-    chips += '<button class="wd-chip custom" data-act="wird-custom">+ ' + t('wdCustom') + '</button>';
+    var customOn = rowPresets.indexOf(curVal) === -1;
+    chips += '<button class="wd-chip custom' + (customOn ? ' active' : '') + '" data-act="wird-custom">+ ' + t('wdCustom') + '</button>';
     return '<div class="wd-wrap">' +
       '<section class="card wd-hero">' +
         '<div class="wd-ring">' +
@@ -1742,15 +1730,6 @@
           '<input id="wirdTime" type="time" value="' + esc(wird.remindAt) + '"' + (wird.remindOn ? '' : ' disabled') + '>' +
         '</div>' +
         '<p class="note">' + t('wdRemindNote') + '</p>' +
-      '</section>' +
-      '<section class="card">' +
-        '<div class="card-head"><h3>' + t('wdWeek') + '</h3><span class="wd-hint">' + t('wdBest', num(best)) + '</span></div>' +
-        '<div class="wd-bars">' + bars + '</div>' +
-        '<div class="wd-stats">' +
-          '<div class="wd-stat"><b>' + num(week.avg) + '</b><span>' + t('wdAvg') + '</span></div>' +
-          '<div class="wd-stat"><b>' + num(week.best) + '</b><span>' + t('wdBestDay') + '</span></div>' +
-          '<div class="wd-stat"><b>' + num(week.days) + '</b><span>' + t('wdDaysRead') + '</span></div>' +
-        '</div>' +
       '</section>' +
       '<section class="card">' +
         '<div class="card-head"><h3>' + t('wdMonth') + '</h3>' +
@@ -1880,7 +1859,7 @@
         '<div id="qbody">' + body + '</div>' +
       '<p class="source-note">' + t('quranNote') + '</p></div></div>';
     view.innerHTML = html;
-    setFab(reciterFab());
+    setFab(isWird ? '' : reciterFab());
     view.scrollTop = 0;
     if (isWird) { bindWirdInputs(); pushWirdReminder(); syncWirdFab(); }
 

@@ -44,10 +44,10 @@ var RECITERS = [
     server: 'https://cdn.mp3quran.net/audio/mishary-alafasy/r1/'
   },
   {
-    id: 'ajami', mb: 1761,
-    ar: 'أحمد بن علي العجمي', en: 'Ahmad bin Ali Al-Ajami',
+    id: 'ghamdi', mb: 1022,
+    ar: 'سعد الغامدي', en: 'Saad Al-Ghamdi',
     sub_ar: 'المصحف المرتل', sub_en: 'Murattal mushaf',
-    server: 'https://cdn.mp3quran.net/audio/ahmad-ajmi/r1/'
+    server: 'https://cdn.mp3quran.net/audio/saad-ghamdi/r1/'
   }
 ];
 function reciterUrl(reciter, surah) {
