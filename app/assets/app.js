@@ -3807,7 +3807,7 @@
   function applyTheme() {
     document.documentElement.setAttribute('data-theme', S.theme);
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', S.theme === 'dark' ? '#000000' : '#FBF8F1');
+    if (meta) meta.setAttribute('content', S.theme === 'dark' ? '#000000' : '#F8F2E4');
     var ic = $('#themeIcon');
     if (ic) ic.setAttribute('href', S.theme === 'dark' ? '#i-moon' : '#i-sun');
     if (NATIVE && NATIVE.setTheme) { try { NATIVE.setTheme(S.theme === 'dark'); } catch (e) {} }

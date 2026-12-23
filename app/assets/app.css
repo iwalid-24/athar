@@ -22,14 +22,17 @@ html[data-theme="dark"]{
   --glass:rgba(0,0,0,.88);
 }
 html[data-theme="light"]{
-  --bg:#FBF8F1; --bg-2:#F4EEE1; --surface:#FFFFFF; --surface-2:#FAF5EA; --surface-3:#F3ECDD;
-  --line:rgba(14,92,67,.14); --line-soft:rgba(9,40,30,.07);
-  --text:#122019; --muted:#5F776C; --muted-2:#84998F;
-  --accent:#0E6B4F; --accent-soft:rgba(14,107,79,.10);
-  --gold:#A8801F; --gold-2:#8A6614; --gold-line:rgba(168,128,31,.26);
-  --shadow:0 14px 32px rgba(18,32,25,.10);
-  --ring-track:rgba(9,40,30,.09);
-  --glass:rgba(251,248,241,.9);
+  /* v3.12.45 — warm paper instead of white: an off-white ground, cream cards
+     that sit on it with a gold hairline and a soft shadow, and the same gold
+     the dark theme uses as the one accent, so both modes read as one app. */
+  --bg:#F6F0E2; --bg-2:#F1E9D7; --surface:#FFFCF3; --surface-2:#FAF4E6; --surface-3:#F3EAD6;
+  --line:rgba(168,128,31,.26); --line-soft:rgba(96,76,34,.14);
+  --text:#241E13; --muted:#6B5D45; --muted-2:#8B7B5F;
+  --accent:#A8801F; --accent-soft:rgba(168,128,31,.13);
+  --gold:#A8801F; --gold-2:#8A6614; --gold-line:rgba(168,128,31,.30);
+  --shadow:0 12px 28px rgba(92,72,30,.10), 0 2px 6px rgba(92,72,30,.05);
+  --ring-track:rgba(96,76,34,.14);
+  --glass:rgba(251,245,233,.93);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 /* v3.12.3: the app must not behave like a web page. No text selection or long-press
@@ -1328,3 +1331,165 @@ body.has-player .fab-host .rec-fab{bottom:calc(200px + env(safe-area-inset-botto
 .wd-custom-u{font-size:12px;color:var(--muted-2);flex:0 0 auto}
 .wd-custom .btn{padding:11px 16px;font-size:13px;border-radius:12px;flex:0 0 auto}
 .wd-chip.custom{border-style:dashed;color:var(--gold)}
+
+/* ============================================ v3.12.45: light mode, screen by screen
+   The light theme is a warm paper desk, not a white page: an off-white ground,
+   cream cards lifted with a gold hairline and a soft shadow, the same gold the
+   dark theme uses as its one accent, and enough contrast to read outdoors.
+   Dark mode is untouched: every rule here is scoped to the light theme. */
+html[data-theme='light'] body{
+  background:
+    radial-gradient(120% 48% at 50% -8%, #FFFAEE 0%, rgba(255,250,238,0) 62%),
+    linear-gradient(180deg,#F8F2E4 0%,#F2EAD7 55%,#EFE5CF 100%);
+}
+html[data-theme='light'] #app::before{
+  background:
+    radial-gradient(120% 55% at 50% -12%, rgba(168,128,31,.10), transparent 62%),
+    radial-gradient(90% 40% at 100% 108%, rgba(168,128,31,.09), transparent 60%);
+}
+
+/* header */
+html[data-theme='light'] .topbar{
+  background:linear-gradient(180deg,rgba(255,251,242,.92),rgba(255,251,242,0));
+  border-bottom:1px solid rgba(168,128,31,.12);
+}
+html[data-theme='light'] .icon-btn{
+  background:#FFFDF6;border-color:rgba(120,95,40,.18);
+  box-shadow:0 1px 2px rgba(92,72,30,.07),inset 0 1px 0 #fff;
+}
+html[data-theme='light'] .icon-btn.ghost{background:transparent;border-color:transparent;box-shadow:none}
+html[data-theme='light'] .brand-mark{
+  background:linear-gradient(160deg,#FFFDF6,#F4ECD8);
+  border-color:rgba(168,128,31,.32);
+  box-shadow:inset 0 1px 0 #fff,0 2px 7px rgba(92,72,30,.10);
+}
+html[data-theme='light'] .brand-sub{color:#8B7B5F}
+
+/* bottom navigation */
+html[data-theme='light'] .tabbar{
+  background:rgba(252,247,236,.95);
+  border-top:1px solid rgba(168,128,31,.20);
+  box-shadow:0 -8px 22px rgba(92,72,30,.08);
+}
+html[data-theme='light'] .tab{color:#8B7B5F}
+html[data-theme='light'] .tab.active{color:#8A6614;background:rgba(168,128,31,.14)}
+
+/* cards, sections, headings */
+html[data-theme='light'] .card{
+  background:#FFFCF4;border-color:rgba(168,128,31,.20);
+  box-shadow:0 10px 24px rgba(92,72,30,.07),0 1px 2px rgba(92,72,30,.05);
+}
+html[data-theme='light'] .card-head h3{color:#8A6614;letter-spacing:.3px}
+html[data-theme='light'] .section-title{color:#8A6614}
+html[data-theme='light'] .section-title::after{background:linear-gradient(90deg,rgba(168,128,31,.34),transparent)}
+html[data-theme='light'] .hero{
+  background:linear-gradient(168deg,#FFFCF3 0%,#FBF3DF 58%,#F7EDD6 100%);
+  border-color:rgba(168,128,31,.34);
+  box-shadow:0 12px 28px rgba(92,72,30,.10),inset 0 1px 0 #fff;
+}
+html[data-theme='light'] .note,html[data-theme='light'] .source-note,html[data-theme='light'] .muted{color:#7A6C53}
+
+/* controls */
+html[data-theme='light'] .segmented{background:#F0E6D0;border-color:rgba(168,128,31,.16)}
+html[data-theme='light'] .seg-item{color:#6B5D45}
+html[data-theme='light'] .seg-item.active{
+  background:#FFFDF7;color:#8A6614;font-weight:700;
+  box-shadow:0 2px 8px rgba(92,72,30,.12),inset 0 1px 0 #fff;
+}
+html[data-theme='light'] .searchbar{
+  background:#FFFDF7;border-color:rgba(120,95,40,.17);
+  box-shadow:inset 0 1px 2px rgba(92,72,30,.05);
+}
+html[data-theme='light'] .btn{background:#FFFDF7;border-color:rgba(120,95,40,.18);color:#241E13}
+html[data-theme='light'] .btn.ghost{background:#FFFDF7;border-color:rgba(120,95,40,.20);color:#5B4E38}
+html[data-theme='light'] .chip,html[data-theme='light'] .pill,html[data-theme='light'] .rec-chip,html[data-theme='light'] .wd-chip,html[data-theme='light'] .city-chip{
+  background:#FFFDF7;border-color:rgba(120,95,40,.17);color:#5B4E38;
+}
+html[data-theme='light'] .wd-chip.active,html[data-theme='light'] .rec-chip.active,html[data-theme='light'] .chip.active{
+  background:rgba(168,128,31,.14);border-color:rgba(168,128,31,.42);color:#8A6614;
+}
+html[data-theme='light'] .link-btn{background:#FFFDF7;border-color:rgba(120,95,40,.16);color:#6B5D45}
+
+/* sheets and dialogs: the sheet is paper lifted off the desk, not more desk */
+html[data-theme='light'] .sheet-backdrop{background:rgba(58,44,16,.42)}
+html[data-theme='light'] .sheet{
+  background:#FFFCF4;border-top:1px solid rgba(168,128,31,.38);
+  box-shadow:0 -24px 60px rgba(58,44,16,.26),inset 0 1px 0 #fff;
+}
+html[data-theme='light'] .sheet-grip{background:rgba(168,128,31,.35)}
+html[data-theme='light'] .sheet-head h2{color:#241E13}
+html[data-theme='light'] .dlg-backdrop{background:rgba(58,44,16,.48)}
+html[data-theme='light'] .dlg{background:#FFFCF4;border-color:rgba(168,128,31,.30);box-shadow:0 24px 60px rgba(58,44,16,.28)}
+html[data-theme='light'] .set-row,html[data-theme='light'] .city-row,html[data-theme='light'] .p-row,html[data-theme='light'] .contact-row{
+  border-bottom:1px solid rgba(120,95,40,.12);
+}
+html[data-theme='light'] .set-label{color:#241E13}
+html[data-theme='light'] .set-sub{color:#7A6C53}
+
+/* the mushaf: white paper on the warm desk */
+html[data-theme='light'] .mt-page{
+  background:#FFFDF8;border-color:rgba(168,128,31,.36);
+  box-shadow:0 10px 26px rgba(92,72,30,.11),0 1px 0 #fff inset;
+  color:#241E13;
+}
+html[data-theme='light'] .mt-ayah{background:rgba(168,128,31,.10);color:#8A6614;border-color:rgba(168,128,31,.45)}
+html[data-theme='light'] .mt-band{color:#8A6614;border-color:rgba(168,128,31,.34);background:rgba(168,128,31,.06)}
+html[data-theme='light'] .mf-top{background:rgba(252,247,236,.94);border-bottom:1px solid rgba(168,128,31,.14)}
+html[data-theme='light'] .mf-pnum,html[data-theme='light'] .mf-meta{color:#7A6C53}
+html[data-theme='light'] .mf-nav{background:#FFFDF7;border-color:rgba(120,95,40,.18);color:#5B4E38}
+
+/* quran index rows */
+html[data-theme='light'] .s-num{color:#A8801F;background:rgba(168,128,31,.12)}
+html[data-theme='light'] .s-play{background:#FFFDF7;border-color:rgba(120,95,40,.16);color:#8A6614}
+html[data-theme='light'] .juz-row,html[data-theme='light'] .rec-pick,html[data-theme='light'] .mark-row,html[data-theme='light'] .continue-card{
+  background:#FFFCF4;border-color:rgba(168,128,31,.18);
+}
+
+/* azkar */
+html[data-theme='light'] .azcat{background:#FFFCF4;border-color:rgba(168,128,31,.22);box-shadow:0 6px 16px rgba(92,72,30,.06)}
+html[data-theme='light'] .azcat-ico{background:rgba(168,128,31,.16);color:#8A6614}
+html[data-theme='light'] .azcat-sub,html[data-theme='light'] .azcat-meta{color:#7A6C53}
+
+/* sebha: the counter is a gold-rimmed disc, not a pale circle */
+html[data-theme='light'] .tap-area{
+  background:radial-gradient(120% 100% at 50% 0%,#FFFFFF 0%,#FDF7E9 62%,#F8EFDC 100%);
+  border-color:rgba(168,128,31,.44);
+  box-shadow:0 18px 38px rgba(92,72,30,.16),0 0 0 7px rgba(168,128,31,.08),inset 0 2px 0 #fff;
+}
+html[data-theme='light'] .tap-area:active{box-shadow:0 8px 20px rgba(92,72,30,.14),0 0 0 7px rgba(168,128,31,.12),inset 0 2px 0 #fff}
+html[data-theme='light'] .ring-track{stroke:rgba(168,128,31,.20)}
+html[data-theme='light'] .sebha-stats .stat,html[data-theme='light'] .stat{background:#FFFCF4;border-color:rgba(168,128,31,.18)}
+html[data-theme='light'] .tap-btn{color:#8A6614;border-color:rgba(168,128,31,.30);background:#FFFDF7}
+html[data-theme='light'] .tap-btn.done{color:#8A6614;background:rgba(168,128,31,.14)}
+
+/* wird */
+html[data-theme='light'] .wd-ring .ring-track{stroke:rgba(168,128,31,.18)}
+html[data-theme='light'] .wd-stat{background:#FFFDF7;border-color:rgba(168,128,31,.16)}
+html[data-theme='light'] .wd-month .wd-cell{background:#F1E7D2;border-color:rgba(120,95,40,.10)}
+html[data-theme='light'] .wd-cell.l1{background:rgba(168,128,31,.28)}
+html[data-theme='light'] .wd-cell.l2{background:rgba(168,128,31,.52)}
+html[data-theme='light'] .wd-cell.l3{background:#A8801F}
+
+/* adhan + player */
+html[data-theme='light'] .sound-card,html[data-theme='light'] .sc-ico{
+  background:#FFFCF4;border-color:rgba(168,128,31,.20);
+}
+html[data-theme='light'] .sc-ico{background:rgba(168,128,31,.12);color:#8A6614}
+html[data-theme='light'] .player{
+  background:rgba(255,252,244,.97);border-color:rgba(168,128,31,.30);
+  box-shadow:0 -10px 26px rgba(92,72,30,.12);
+}
+html[data-theme='light'] .pl-title{color:#241E13}
+html[data-theme='light'] .pl-sub,html[data-theme='light'] .pl-times{color:#7A6C53}
+html[data-theme='light'] .pl-skip{color:#6B5D45}
+html[data-theme='light'] .pl-seek{background:#EADFC6}
+
+/* downloads + qibla + misc */
+html[data-theme='light'] .dl-hero{background:linear-gradient(160deg,#FFFCF3,#F7EEDA);border-color:rgba(168,128,31,.26)}
+html[data-theme='light'] .dl-rtrack,html[data-theme='light'] .dl-dtrack{stroke:rgba(168,128,31,.18)}
+html[data-theme='light'] .dl-row{border-bottom:1px solid rgba(120,95,40,.10)}
+html[data-theme='light'] .qb-card{background:#FFFCF4;border-color:rgba(168,128,31,.24)}
+html[data-theme='light'] .qb-dial-wrap,html[data-theme='light'] .qb-dial{background:#FFFDF7;border-color:rgba(168,128,31,.22)}
+html[data-theme='light'] .progress-bar,html[data-theme='light'] .wd-kbar{background:#EADFC6}
+html[data-theme='light'] .sb-btn{background:#FFFDF7;border-color:rgba(168,128,31,.26);color:#8A6614}
+html[data-theme='light'] .share-banner{background:linear-gradient(160deg,#FFFCF3,#F7EEDA);border-color:rgba(168,128,31,.26)}
