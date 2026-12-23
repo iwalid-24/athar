@@ -1493,3 +1493,16 @@ html[data-theme='light'] .qb-dial-wrap,html[data-theme='light'] .qb-dial{backgro
 html[data-theme='light'] .progress-bar,html[data-theme='light'] .wd-kbar{background:#EADFC6}
 html[data-theme='light'] .sb-btn{background:#FFFDF7;border-color:rgba(168,128,31,.26);color:#8A6614}
 html[data-theme='light'] .share-banner{background:linear-gradient(160deg,#FFFCF3,#F7EEDA);border-color:rgba(168,128,31,.26)}
+
+/* the download sheet: white rows on the cream sheet so each surah reads as its own line */
+html[data-theme='light'] .dl-row{
+  background:#FFFFFF;border-color:rgba(120,95,40,.16);
+  box-shadow:0 2px 6px rgba(92,72,30,.05);
+}
+html[data-theme='light'] .dl-row.on{background:#FFF9E9;border-color:rgba(168,128,31,.45)}
+html[data-theme='light'] .dl-row.busy{background:#FFF9E9;border-color:rgba(168,128,31,.45)}
+html[data-theme='light'] .dl-acts .btn{
+  background:#FFFDF7;border-color:rgba(168,128,31,.42);color:#8A6614;font-weight:700;
+}
+html[data-theme='light'] .dl-disc .dl-dic{color:#8A6614}
+html[data-theme='light'] .dl-hero{background:linear-gradient(160deg,#FFFDF6,#F8F0DD);border-color:rgba(168,128,31,.26)}
