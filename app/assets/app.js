@@ -130,17 +130,19 @@
       adhanPageNote: 'الأذان يشتغل حتى والتطبيق مقفول أو الشاشة مقفولة، مرة واحدة لكل صلاة. لو التنبيه مش بيوصل، اقفل المفتاح وشغّله تاني عشان إذن الإشعارات يظهر.',
       adhanPerPrayer: 'الأذان لكل صلاة',
       adhanPicker: 'الأذان والمؤذن', adhanPickerNote: 'اختر المؤذن',
+      adhanCustomBtn: 'أذان مخصص من ملفاتك', adhanCustomNote: 'اختر ملف صوتي من تخزين الموبايل', adhanCustomRow: 'أذان مخصص',
       adhanOffNote: 'اقفل أذان صلاة معيّنة وهي هتفضل من غير أذان، لكن تنبيهها هيوصل زي أي صلاة.',
       tabDay: 'يومي', dayTitle: 'قائمة يومك', daySub: 'عشرة بنود، بتترجع من الأول كل يوم',
-      dayDone: 'تمّيت العشرة النهارده', dayLeftNote: 'فاضل {0} من {1}',
+      dayDone: 'تمّيت كل حاجة النهارده', dayLeftNote: 'فاضل {0} من {1}',
       day_fajr: 'الفجر', day_dhuhr: 'الظهر', day_asr: 'العصر', day_maghrib: 'المغرب', day_isha: 'العشاء',
-      day_witr: 'الشفع والوتر', day_morning: 'أذكار الصباح', day_evening: 'أذكار المساء',
+      day_witr: 'الشفع والوتر', day_duha: 'صلاة الضحى', day_sunan: 'سنن ما قبل وبعد الفريضة',
+      day_morning: 'أذكار الصباح', day_evening: 'أذكار المساء',
       day_dua: 'الدعاء', day_wird: 'الورد', dayWirdHint: 'من الورد اللي في التطبيق',
       dayOfTotal: 'من {0}',
       dayOfWord: 'من',
       dayG1: 'الفروض', dayG2: 'السنن', dayG3: 'الأدعية والأذكار', dayG4: 'القرآن الكريم',
       dayRemind: 'تنبيه آخر اليوم', dayRemindAt: 'ميعاد التنبيه',
-      dayRemindNote: 'إشعار واحد آخر اليوم باللي لسه فاضل. لو خلّصت العشرة، مفيش إشعار.',
+      dayRemindNote: 'إشعار واحد آخر اليوم باللي لسه فاضل. لو خلّصت القائمة، مفيش إشعار.',
       dayResetNote: 'القائمة بترجع من الأول كل يوم بعد نص الليل، والورد بيتحسب من صفحة الورد نفسها.',
       perPrayer: 'صلوات الأذان', testSound: 'تجربة', playingNow: 'يُشغَّل الآن',
       /* widget */
@@ -271,17 +273,19 @@
       adhanPageNote: 'The adhan plays even with the app or the screen closed, once per prayer. If no notification arrives, switch this off and on again so the notification permission can be asked for.',
       adhanPerPrayer: 'Adhan for each prayer',
       adhanPicker: 'Adhan and muezzin', adhanPickerNote: 'Pick the muezzin',
+      adhanCustomBtn: 'Custom adhan from your files', adhanCustomNote: 'Pick an audio file from your phone', adhanCustomRow: 'Custom adhan',
       adhanOffNote: 'Switch a prayer off and it stays without an adhan, but its notification still arrives like any other.',
       tabDay: 'My day', dayTitle: 'Your day', daySub: 'Ten things, reset every day',
-      dayDone: 'All ten done today', dayLeftNote: '{0} of {1} left',
+      dayDone: 'All done today', dayLeftNote: '{0} of {1} left',
       day_fajr: 'Fajr', day_dhuhr: 'Dhuhr', day_asr: 'Asr', day_maghrib: 'Maghrib', day_isha: 'Isha',
-      day_witr: "Shaf' and Witr", day_morning: 'Morning azkar', day_evening: 'Evening azkar',
+      day_witr: "Shaf' and Witr", day_duha: 'Duha prayer', day_sunan: 'Sunnah before and after the fard',
+      day_morning: 'Morning azkar', day_evening: 'Evening azkar',
       day_dua: 'Dua', day_wird: 'Wird', dayWirdHint: 'from the wird in the app',
       dayOfTotal: 'of {0}',
       dayOfWord: 'of',
       dayG1: 'The five prayers', dayG2: 'Sunnah', dayG3: 'Dua and azkar', dayG4: 'The Quran',
       dayRemind: 'End-of-day reminder', dayRemindAt: 'Reminder time',
-      dayRemindNote: 'One notification at the end of the day with whatever is still open. If all ten are done, nothing arrives.',
+      dayRemindNote: 'One notification at the end of the day with whatever is still open. If everything is done, nothing arrives.',
       dayResetNote: 'The list resets every day after midnight; the wird counts from the wird page itself.',
       perPrayer: 'Prayers', testSound: 'Preview', playingNow: 'Playing',
       widget: 'Prayer times widget', widgetNote: 'Add the widget from your home screen: long-press the screen, choose Widgets, then Athar.',
@@ -461,11 +465,11 @@
      daily marks, reset after midnight; the wird item is not a separate switch
      but the wird itself, so it fills in when he reads and clears when the day
      rolls over. */
-  var DAY_ITEMS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha', 'witr', 'morning', 'evening', 'dua', 'wird'];
+  var DAY_ITEMS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha', 'witr', 'duha', 'sunan', 'morning', 'evening', 'dua', 'wird'];
   /* v3.12.47: the ten under the four headings he named, keeping his order */
   var DAY_GROUPS = [
     { key: 'dayG1', items: ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] },
-    { key: 'dayG2', items: ['witr'] },
+    { key: 'dayG2', items: ['witr', 'duha', 'sunan'] },
     { key: 'dayG3', items: ['morning', 'evening', 'dua'] },
     { key: 'dayG4', items: ['wird'] }
   ];
@@ -2722,15 +2726,17 @@
         '</div>' +
         '<p class="note">' + t('adhanPageNote') + '</p>' +
       '</section>' +
-      '<button class="rec-fab adhan-fab" data-act="adhan-picker">' +
-        '<span class="rf-ico"><svg><use href="#i-mic"/></svg></span>' +
-        '<span class="rf-txt"><span class="rf-k">' + t('adhanPicker') + '</span>' +
-          '<span class="rf-n" id="adhanPickName">' + esc(S.lang === 'ar' ? cur.ar : cur.en) + '</span></span>' +
-        '<span class="rf-go"><svg><use href="#i-chevron"/></svg></span></button>' +
-      '<section class="card slim">' +
-        '<div class="card-head"><h3>' + t('widget') + '</h3></div>' +
-        '<p class="note" style="margin-top:0">' + t('widgetNote') + '</p>' +
-      '</section>' +
+      '<button class="adhan-btn" data-act="adhan-picker">' +
+        '<span class="ab-ico"><svg><use href="#i-mosque"/></svg></span>' +
+        '<span class="ab-txt"><span class="ab-k">' + t('adhanPicker') + '</span>' +
+          '<span class="ab-n" id="adhanPickName">' + esc(adhanName()) + '</span></span>' +
+        '<span class="ab-go"><svg><use href="#i-chevron"/></svg></span></button>' +
+      '<button class="adhan-btn alt" data-act="adhan-custom">' +
+        '<span class="ab-ico"><svg><use href="#i-folder"/></svg></span>' +
+        '<span class="ab-txt"><span class="ab-k">' + t('adhanCustomBtn') + '</span>' +
+          '<span class="ab-n" id="adhanCustomName">' + esc(customAdhanName() || t('adhanCustomNote')) + '</span></span>' +
+        '<span class="ab-go"><svg><use href="#i-chevron"/></svg></span></button>' +
+
     '</div>';
     view.scrollTop = 0;
   }
@@ -2742,7 +2748,39 @@
     return ADHAN_SOUNDS[0];
   }
 
+  function customAdhanName() {
+    try { return NATIVE && NATIVE.adhanCustomName ? (NATIVE.adhanCustomName() || '') : ''; } catch (e) { return ''; }
+  }
+
+  function adhanName() {
+    if (S.adhanKey === 'custom') {
+      var n = customAdhanName();
+      return n ? t('adhanCustomRow') + ' · ' + n : t('adhanCustomRow');
+    }
+    var a = adhanSound();
+    return S.lang === 'ar' ? a.ar : a.en;
+  }
+
+  /* the file picker answers through this, so the page never reloads */
+  window.__adhanCustomPicked = function (name) {
+    S.adhanKey = 'custom';
+    settings.adhanKey = 'custom';
+    save('noor.settings', settings);
+    var nm = document.getElementById('adhanPickName');
+    if (nm) nm.textContent = adhanName();
+    var cn = document.getElementById('adhanCustomName');
+    if (cn) cn.textContent = name || customAdhanName() || t('adhanCustomNote');
+    pushWidgetConfig();
+  };
+
   function openAdhanPicker() {
+    var custom = customAdhanName();
+    var customRow = custom ? '<button class="rec-pick' + (S.adhanKey === 'custom' ? ' active' : '') + '" data-adhan-pick="custom">' +
+        '<span class="rp-ico"><svg><use href="#i-folder"/></svg></span>' +
+        '<span class="rp-main"><span class="rp-name">' + esc(t('adhanCustomRow')) + '</span>' +
+          '<span class="rp-sub">' + esc(custom) + '</span></span>' +
+        (S.adhanKey === 'custom' ? '<span class="rp-tick"><svg><use href="#i-check"/></svg></span>' : '') +
+      '</button>' : '';
     var rows = ADHAN_SOUNDS.map(function (a) {
       var on = S.adhanKey === a.k;
       return '<button class="rec-pick' + (on ? ' active' : '') + '" data-adhan-pick="' + a.k + '">' +
@@ -2752,7 +2790,7 @@
         (on ? '<span class="rp-tick"><svg><use href="#i-check"/></svg></span>' : '') +
       '</button>';
     }).join('');
-    openSheet(sheetHead(t('adhanPicker'), t('adhanPickerNote')) + '<div class="rec-pick-list">' + rows + '</div>');
+    openSheet(sheetHead(t('adhanPicker'), t('adhanPickerNote')) + '<div class="rec-pick-list">' + customRow + rows + '</div>');
   }
 
   function dayRingSVG(done, total) {
@@ -2801,7 +2839,7 @@
           '<div class="day-hero-txt">' +
             '<h3 class="day-hero-title">' + t('dayTitle') + '</h3>' +
             '<p class="day-line">' + (done === total ? t('dayDone') : t('dayLeftNote', num(total - done), num(total))) + '</p>' +
-            '<p class="day-sub2">' + t('daySub') + '</p>' +
+
           '</div>' +
         '</div>' +
         '<div class="day-bar"><i style="width:' + Math.round(done * 100 / total) + '%"></i></div>' +
@@ -4188,6 +4226,10 @@
         return;
       }
       if (act === 'adhan-picker') { openAdhanPicker(); return; }
+      if (act === 'adhan-custom') {
+        if (NATIVE && NATIVE.pickAdhan) { try { NATIVE.pickAdhan(); return; } catch (e) {} }
+        return;
+      }
       if (act === 'adhan-test') { playAdhan(); return; }
       if (act === 'adhan-stop') { stopAdhan(); return; }
       if (act === 'mark-read') { addRead(+el.getAttribute('data-n')); return; }
@@ -4383,9 +4425,8 @@
     if (el.hasAttribute('data-adhan-pick')) {
       S.adhanKey = el.getAttribute('data-adhan-pick');
       settings.adhanKey = S.adhanKey; save('noor.settings', settings);
-      var cur = adhanSound();
       var nm = document.getElementById('adhanPickName');
-      if (nm) nm.textContent = S.lang === 'ar' ? cur.ar : cur.en;
+      if (nm) nm.textContent = adhanName();
       pushWidgetConfig();
       closeSheet();
       return;

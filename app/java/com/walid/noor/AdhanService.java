@@ -133,14 +133,22 @@ public class AdhanService extends Service implements MediaPlayer.OnCompletionLis
     private void play(String key) {
         releasePlayer();
         try {
-            AssetFileDescriptor afd = getAssets().openFd("audio/adhan_" + key + ".mp3");
             MediaPlayer mp = new MediaPlayer();
             mp.setAudioAttributes(new AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_MEDIA)
                     .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                     .build());
-            mp.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
-            afd.close();
+            /* v3.12.48: "custom" plays the file the user picked, copied into the
+               app's own folder, so it works with the app closed like any built-in */
+            java.io.File custom = customFile(this);
+            if ("custom".equals(key) && custom != null && custom.exists() && custom.length() > 0) {
+                mp.setDataSource(custom.getAbsolutePath());
+            } else {
+                String k = ("custom".equals(key)) ? "makkah" : key;
+                AssetFileDescriptor afd = getAssets().openFd("audio/adhan_" + k + ".mp3");
+                mp.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
+                afd.close();
+            }
             mp.setOnCompletionListener(this);
             mp.setOnErrorListener(this);
             mp.prepare();
@@ -150,6 +158,18 @@ public class AdhanService extends Service implements MediaPlayer.OnCompletionLis
         } catch (Throwable e) {
             releasePlayer();
             stopSelf();
+        }
+    }
+
+    /** The picked adhan, or null when none is stored. */
+    static java.io.File customFile(Context c) {
+        try {
+            String path = c.getSharedPreferences("athar_widget", Context.MODE_PRIVATE)
+                    .getString("customAdhanPath", "");
+            if (path == null || path.length() == 0) return null;
+            return new java.io.File(path);
+        } catch (Throwable t) {
+            return null;
         }
     }
 

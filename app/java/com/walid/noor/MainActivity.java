@@ -59,6 +59,9 @@ public class MainActivity extends Activity {
     private static final String CHANNEL_ID = "athar";
     private static final int REQ_LOCATION = 11;
     private static final int REQ_NOTIFY = 12;
+    /* v3.12.48: a custom adhan picked from the phone's own storage */
+    private static final int REQ_ADHAN_PICK = 21;
+    private static final String CUSTOM_ADHAN_FILE = "adhan_custom";
 
     private WebView web;
     private boolean readerFullscreen;
@@ -194,6 +197,61 @@ public class MainActivity extends Activity {
         if ("day".equals(go)) return "#/day";
         if ("wird".equals(go)) return "#/quran/wird";
         return "#/quran/" + go;
+    }
+
+    /* v3.12.48: the picked adhan is copied into the app's folder, then the page
+       is told the file's name so it can show it without a reload. */
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQ_ADHAN_PICK) return;
+        if (resultCode != RESULT_OK || data == null || data.getData() == null) return;
+        try {
+            Uri uri = data.getData();
+            String display = "أذان مخصص";
+            try {
+                android.database.Cursor c = getContentResolver().query(uri, null, null, null, null);
+                if (c != null) {
+                    int idx = c.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME);
+                    if (c.moveToFirst() && idx >= 0) {
+                        String n = c.getString(idx);
+                        if (n != null && n.length() > 0) display = n;
+                    }
+                    c.close();
+                }
+            } catch (Throwable ignored) {
+            }
+            java.io.File out = new java.io.File(getFilesDir(), CUSTOM_ADHAN_FILE);
+            java.io.InputStream in = getContentResolver().openInputStream(uri);
+            if (in == null) throw new Exception("no stream");
+            java.io.FileOutputStream fos = new java.io.FileOutputStream(out);
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0) fos.write(buf, 0, n);
+            fos.close();
+            in.close();
+            if (out.length() < 1024) throw new Exception("too small");
+
+            getSharedPreferences(PrayerWidget.PREFS, Context.MODE_PRIVATE).edit()
+                    .putString("customAdhanPath", out.getAbsolutePath())
+                    .putString("customAdhanName", display)
+                    .putString("adhanKey", "custom")
+                    .apply();
+            final String fname = display;
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        web.evaluateJavascript("window.__adhanCustomPicked && window.__adhanCustomPicked("
+                                + org.json.JSONObject.quote(fname) + ")", null);
+                    } catch (Throwable ignored) {
+                    }
+                }
+            });
+            PrayerAlarms.reschedule(this);
+        } catch (Throwable t) {
+            toastNow("تعذّر قراءة الملف");
+        }
     }
 
     @Override
@@ -769,14 +827,23 @@ public class MainActivity extends Activity {
             stopAdhanInternal();
             String name = "audio/adhan_" + key + ".mp3";
             try {
-                AssetFileDescriptor afd = getAssets().openFd(name);
                 adhan = new MediaPlayer();
                 adhan.setAudioAttributes(new AudioAttributes.Builder()
                         .setUsage(AudioAttributes.USAGE_ALARM)
                         .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                         .build());
-                adhan.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
-                afd.close();
+                /* v3.12.48: "custom" is a file the user picked, kept in app storage */
+                if ("custom".equals(key)) {
+                    String path = getSharedPreferences(PrayerWidget.PREFS, Context.MODE_PRIVATE)
+                            .getString("customAdhanPath", "");
+                    java.io.File f = new java.io.File(path);
+                    if (path.length() == 0 || !f.exists()) throw new Exception("no custom adhan");
+                    adhan.setDataSource(path);
+                } else {
+                    AssetFileDescriptor afd = getAssets().openFd(name);
+                    adhan.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
+                    afd.close();
+                }
                 adhan.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
                     @Override
                     public void onCompletion(MediaPlayer mp) {
@@ -788,6 +855,54 @@ public class MainActivity extends Activity {
             } catch (Exception e) {
                 stopAdhanInternal();
                 toastNow("تعذّر تشغيل الأذان");
+            }
+        }
+
+        /* v3.12.48: pick an adhan file from the phone. The copy lives in the
+           app's own folder, so it survives the picker's temporary grant and is
+           still there after a restart. */
+        @JavascriptInterface
+        public void pickAdhan() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                        i.addCategory(Intent.CATEGORY_OPENABLE);
+                        i.setType("audio/*");
+                        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        startActivityForResult(i, REQ_ADHAN_PICK);
+                    } catch (Throwable t) {
+                        try {
+                            Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                            i.addCategory(Intent.CATEGORY_OPENABLE);
+                            i.setType("audio/*");
+                            startActivityForResult(i, REQ_ADHAN_PICK);
+                        } catch (Throwable ignored) {
+                        }
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public String adhanCustomName() {
+            return getSharedPreferences(PrayerWidget.PREFS, Context.MODE_PRIVATE)
+                    .getString("customAdhanName", "");
+        }
+
+        @JavascriptInterface
+        public void clearAdhanCustom() {
+            try {
+                SharedPreferences sp = getSharedPreferences(PrayerWidget.PREFS, Context.MODE_PRIVATE);
+                String path = sp.getString("customAdhanPath", "");
+                if (path.length() > 0) {
+                    java.io.File f = new java.io.File(path);
+                    if (f.exists()) f.delete();
+                }
+                sp.edit().remove("customAdhanPath").remove("customAdhanName").apply();
+                PrayerAlarms.reschedule(MainActivity.this);
+            } catch (Throwable ignored) {
             }
         }
 
