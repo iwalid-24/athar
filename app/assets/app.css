@@ -1571,9 +1571,9 @@ html[data-theme='light'] .day-row.done .day-tick{color:#FFFCF3}
   background:rgba(217,178,76,.16);color:var(--gold)}
 .adhan-btn.alt .ab-ico{background:rgba(217,178,76,.09)}
 .ab-ico svg{width:19px;height:19px}
-.ab-txt{display:flex;flex-direction:column;line-height:1.25;min-width:0;flex:1 1 auto}
-.ab-k{font-size:11px;color:var(--muted);letter-spacing:.2px}
-.ab-n{font-size:15px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
+.ab-txt{display:flex;flex-direction:column;gap:5px;line-height:1.35;min-width:0;flex:1 1 auto}
+.ab-k{font-size:11px;color:var(--muted);letter-spacing:.2px;line-height:1.2}
+.ab-n{font-size:15px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw;line-height:1.3}
 .adhan-btn .ab-n{color:var(--gold)}
 .adhan-btn.alt .ab-n{color:var(--text);font-weight:500;font-size:13px}
 .ab-go{color:var(--muted-2);display:grid;place-items:center;flex:0 0 auto}
@@ -1588,3 +1588,8 @@ html[data-theme='light'] .day-bar{background:#EADFC6}
 html[data-theme='light'] .day-row{border-top-color:rgba(120,95,40,.10)}
 html[data-theme='light'] .day-ring-svg .ring-track{stroke:rgba(168,128,31,.18)}
 html[data-theme='light'] .adhan-fab{background:linear-gradient(160deg,#fffdf6,#f3ecda)}
+
+/* v3.12.49: the day reminder keeps its time field, without the clock glyph
+   the browser paints inside it */
+#dayTime::-webkit-calendar-picker-indicator{display:none;-webkit-appearance:none;opacity:0;width:0;height:0;margin:0}
+#dayTime::-webkit-datetime-edit{padding:0}
