@@ -113,7 +113,7 @@ html[data-theme="light"] #app::before{
 /* ---------- bottom nav ---------- */
 .tabbar{
   position:relative;z-index:3;flex:0 0 auto;
-  display:grid;grid-template-columns:repeat(5,1fr);gap:0;
+  display:grid;grid-template-columns:repeat(6,1fr);gap:0;
   padding:7px 6px calc(9px + env(safe-area-inset-bottom));
   background:var(--glass);border-top:1px solid var(--line-soft);
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
@@ -1506,3 +1506,40 @@ html[data-theme='light'] .dl-acts .btn{
 }
 html[data-theme='light'] .dl-disc .dl-dic{color:#8A6614}
 html[data-theme='light'] .dl-hero{background:linear-gradient(160deg,#FFFDF6,#F8F0DD);border-color:rgba(168,128,31,.26)}
+
+/* ============================================ v3.12.46: the day tab + per-prayer adhan
+   The day page keeps the app's own shape: a card, gold as the only accent, the
+   tick as a ring that fills, and nothing that shouts. */
+.sw-sm{width:40px;height:24px}
+.sw-sm span{width:18px;height:18px}
+.sw-sm.on span{transform:translateX(16px)}
+html[dir="rtl"] .sw-sm.on span{transform:translateX(-16px)}
+.switch.dim{opacity:.4}
+
+.day-hero .card-head{margin-bottom:8px}
+.day-count{font-size:15px;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums;direction:ltr}
+.day-bar{height:6px;border-radius:99px;background:var(--surface-3);overflow:hidden;border:1px solid var(--line-soft)}
+.day-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold-2),var(--gold));border-radius:99px;transition:width .28s ease}
+.day-hero .note{margin:9px 0 0}
+.day-sub2{margin:2px 0 0;font-size:12px;color:var(--muted-2)}
+
+.day-card{padding:6px 14px}
+.day-list{display:flex;flex-direction:column}
+.day-row{
+  display:flex;align-items:center;gap:11px;width:100%;padding:12px 2px;
+  border-top:1px solid var(--line-soft);text-align:start;color:var(--text);font-size:15px;
+  transition:color .2s;
+}
+.day-row:first-child{border-top:0}
+.day-tick{
+  width:24px;height:24px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
+  border:1.6px solid var(--line);color:transparent;transition:background .2s,border-color .2s,color .2s;
+}
+.day-tick svg{width:14px;height:14px;stroke-width:0}
+.day-row.done .day-tick{background:var(--gold);border-color:var(--gold);color:#0B0B0B}
+html[data-theme='light'] .day-row.done .day-tick{color:#FFFCF3}
+.day-name{flex:1}
+.day-row.done .day-name{color:var(--muted)}
+.day-hint{font-size:11.5px;color:var(--muted-2)}
+html[data-theme='light'] .day-bar{background:#EADFC6}
+html[data-theme='light'] .day-row{border-top-color:rgba(120,95,40,.10)}

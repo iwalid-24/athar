@@ -53,6 +53,8 @@ public class PrayerAlarms extends BroadcastReceiver {
                    reminder, so a missed or wiped alarm cannot lose it */
                 try { WirdAlarms.reschedule(context); } catch (Throwable ignored) {
                 }
+                try { ChecklistAlarms.reschedule(context); } catch (Throwable ignored) {
+                }
                 return;
             }
             if (ACTION_PRAYER.equals(action)) {
@@ -205,7 +207,7 @@ public class PrayerAlarms extends BroadcastReceiver {
             for (String k : PRAYER_KEYS) {
                 if (k.equals(kind)) isPrayer = true;
             }
-            if (isPrayer && adhanOn) {
+            if (isPrayer && adhanOn && adhanAllowed(sp, kind)) {
                 AdhanService.start(context, sp.getString("adhanKey", "makkah"));
                 return;
             }
@@ -219,6 +221,18 @@ public class PrayerAlarms extends BroadcastReceiver {
             }
         } catch (Throwable ignored) {
         }
+    }
+
+    /* v3.12.46: per-prayer adhan. "adhanOff" is the comma-joined list the Adhan
+       tab keeps; a prayer on that list keeps its notification but not its adhan. */
+    private static boolean adhanAllowed(SharedPreferences sp, String kind) {
+        String off = sp.getString("adhanOff", "");
+        if (off == null || off.length() == 0) return true;
+        String[] parts = off.split(",");
+        for (String p : parts) {
+            if (kind.equals(p.trim())) return false;
+        }
+        return true;
     }
 
     private static String prayerName(Context c, String key) {

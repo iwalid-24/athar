@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.walid.noor"
-    android:versionCode="66"
-    android:versionName="3.12.45">
+    android:versionCode="67"
+    android:versionName="3.12.46">
 
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.INTERNET" />
@@ -78,6 +78,17 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
                 <action android:name="com.walid.noor.WIRD" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".ChecklistAlarms"
+            android:exported="true"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="com.walid.noor.DAY" />
             </intent-filter>
         </receiver>
 

@@ -145,7 +145,7 @@ public class MainActivity extends Activity {
                 String go = pendingGo;
                 pendingGo = null;
                 try {
-                    v.evaluateJavascript("location.hash='#/quran/" + go + "'", null);
+                    v.evaluateJavascript("location.hash='" + goHash(go) + "'", null);
                 } catch (Throwable ignored) {
                 }
             }
@@ -187,6 +187,15 @@ public class MainActivity extends Activity {
         checkForUpdate(false);
     }
 
+    /* v3.12.46: a notification tap says where to land. The wird reminder has
+       always opened the wird; the end-of-day checklist reminder opens the day. */
+    private static String goHash(String go) {
+        if (go == null || go.length() == 0) return "#/home";
+        if ("day".equals(go)) return "#/day";
+        if ("wird".equals(go)) return "#/quran/wird";
+        return "#/quran/" + go;
+    }
+
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
@@ -194,7 +203,7 @@ public class MainActivity extends Activity {
             setIntent(intent);
             String go = intent == null ? null : intent.getStringExtra("go");
             if (go != null && web != null) {
-                web.evaluateJavascript("location.hash='#/quran/" + go + "'", null);
+                web.evaluateJavascript("location.hash='" + goHash(go) + "'", null);
             }
         } catch (Throwable ignored) {
         }
@@ -908,6 +917,17 @@ public class MainActivity extends Activity {
             }
         }
 
+        /* v3.12.46: the day tab owns the checklist; this hands the open items to
+           the receiver that arms the end-of-day reminder. */
+        @JavascriptInterface
+        public void checklistReminder(final boolean on, final int hour, final int minute,
+                                      final String date, final String remaining, final String all) {
+            try {
+                ChecklistAlarms.configure(MainActivity.this, on, hour, minute, date, remaining, all);
+            } catch (Throwable ignored) {
+            }
+        }
+
         @JavascriptInterface
         public void startQibla() {
             startQiblaSensors();
@@ -939,6 +959,7 @@ public class MainActivity extends Activity {
                 e.putBoolean("adhanOn", o.optBoolean("adhanOn", true));
                 e.putBoolean("notifOn", o.optBoolean("notifOn", true));
                 e.putString("adhanKey", o.optString("adhanKey", "makkah"));
+                e.putString("adhanOff", o.optString("adhanOff", ""));
                 e.putBoolean("remindMorning", o.optBoolean("remindMorning", false));
                 e.putBoolean("remindEvening", o.optBoolean("remindEvening", false));
                 e.apply();

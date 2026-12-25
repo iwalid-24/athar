@@ -126,8 +126,18 @@
       witr: 'الوتر', witrRange: 'بعد العشاء حتى الفجر', bestTime: 'أفضله آخر الليل',
       nightFrom: 'الليل من المغرب إلى الفجر', until: 'حتى',
       /* adhan page */
-      adhanPage: 'الأذان', adhanFor: 'تشغيل الأذان لكل صلاة', adhanSounds: 'أصوات الأذان',
+      adhanPage: 'الأذان', adhanFor: 'الأذان', adhanSounds: 'أصوات الأذان',
       adhanPageNote: 'الأذان يشتغل حتى والتطبيق مقفول أو الشاشة مقفولة، مرة واحدة لكل صلاة. لو التنبيه مش بيوصل، اقفل المفتاح وشغّله تاني عشان إذن الإشعارات يظهر.',
+      adhanPerPrayer: 'الأذان لكل صلاة',
+      adhanOffNote: 'اقفل أذان صلاة معيّنة وهي هتفضل من غير أذان، لكن تنبيهها هيوصل زي أي صلاة.',
+      tabDay: 'يومي', dayTitle: 'قائمة يومك', daySub: 'عشرة بنود، بتترجع من الأول كل يوم',
+      dayDone: 'تمّيت العشرة النهارده', dayLeftNote: 'فاضل {0} من ١٠',
+      day_fajr: 'الفجر', day_dhuhr: 'الظهر', day_asr: 'العصر', day_maghrib: 'المغرب', day_isha: 'العشاء',
+      day_witr: 'الشفع والوتر', day_morning: 'أذكار الصباح', day_evening: 'أذكار المساء',
+      day_dua: 'الدعاء', day_wird: 'الورد', dayWirdHint: 'من الورد اللي في التطبيق',
+      dayRemind: 'تنبيه آخر اليوم', dayRemindAt: 'ميعاد التنبيه',
+      dayRemindNote: 'إشعار واحد آخر اليوم باللي لسه فاضل. لو خلّصت العشرة، مفيش إشعار.',
+      dayResetNote: 'القائمة بترجع من الأول كل يوم بعد نص الليل، والورد بيتحسب من صفحة الورد نفسها.',
       perPrayer: 'صلوات الأذان', testSound: 'تجربة', playingNow: 'يُشغَّل الآن',
       /* widget */
       widget: 'ويدجت مواقيت الصلاة', widgetNote: 'أضف الودجت من شاشة الهاتف الرئيسية: اضغط مطولًا على الشاشة ثم الودجت واختر أثر.',
@@ -253,8 +263,18 @@
       firstThird: 'First third ends', lastThird: 'Last third begins (Qiyam)',
       witr: 'Witr', witrRange: 'After Isha until Fajr', bestTime: 'Best in the last third',
       nightFrom: 'Night runs from Maghrib to Fajr', until: 'until',
-      adhanPage: 'Adhan', adhanFor: 'Play adhan for each prayer', adhanSounds: 'Adhan sounds',
+      adhanPage: 'Adhan', adhanFor: 'Adhan', adhanSounds: 'Adhan sounds',
       adhanPageNote: 'The adhan plays even with the app or the screen closed, once per prayer. If no notification arrives, switch this off and on again so the notification permission can be asked for.',
+      adhanPerPrayer: 'Adhan for each prayer',
+      adhanOffNote: 'Switch a prayer off and it stays without an adhan, but its notification still arrives like any other.',
+      tabDay: 'My day', dayTitle: 'Your day', daySub: 'Ten things, reset every day',
+      dayDone: 'All ten done today', dayLeftNote: '{0} of 10 left',
+      day_fajr: 'Fajr', day_dhuhr: 'Dhuhr', day_asr: 'Asr', day_maghrib: 'Maghrib', day_isha: 'Isha',
+      day_witr: "Shaf' and Witr", day_morning: 'Morning azkar', day_evening: 'Evening azkar',
+      day_dua: 'Dua', day_wird: 'Wird', dayWirdHint: 'from the wird in the app',
+      dayRemind: 'End-of-day reminder', dayRemindAt: 'Reminder time',
+      dayRemindNote: 'One notification at the end of the day with whatever is still open. If all ten are done, nothing arrives.',
+      dayResetNote: 'The list resets every day after midnight; the wird counts from the wird page itself.',
       perPrayer: 'Prayers', testSound: 'Preview', playingNow: 'Playing',
       widget: 'Prayer times widget', widgetNote: 'Add the widget from your home screen: long-press the screen, choose Widgets, then Athar.',
       hijri: 'Hijri', gregorian: 'Gregorian',
@@ -314,6 +334,7 @@
     widgetAlpha: settings.widgetAlpha == null ? 0 : +settings.widgetAlpha,
     widgetDigits: settings.widgetDigits || 'ar',
     adhanKey: settings.adhanKey || 'makkah',
+    adhanOff: Array.isArray(settings.adhanOff) ? settings.adhanOff.slice() : [],
     remindMorning: !!settings.remindMorning,
     remindEvening: !!settings.remindEvening,
     reciter: settings.reciter || 'minshawi'
@@ -424,7 +445,61 @@
     if (st > wird.best) wird.best = st;
     save('noor.wird', wird);
     pushWirdReminder();
+    pushDayReminder();
   }
+  /* ------------------------------------------------- v3.12.46 — the day tab
+     Ten things he asked for, in his order: the five prayers, shaf' and witr
+     together, morning and evening azkar, dua, and the wird. Ticks are plain
+     daily marks, reset after midnight; the wird item is not a separate switch
+     but the wird itself, so it fills in when he reads and clears when the day
+     rolls over. */
+  var DAY_ITEMS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha', 'witr', 'morning', 'evening', 'dua', 'wird'];
+  var day = load('noor.day', null);
+  if (!day || typeof day !== 'object') day = {};
+  if (!day.done || typeof day.done !== 'object') day.done = {};
+  if (typeof day.remindOn !== 'boolean') day.remindOn = true;
+  if (!/^[0-2]\d:[0-5]\d$/.test(day.remindAt || '')) day.remindAt = '21:30';
+
+  function dayRollover() {
+    if (day.date === todayKey()) return false;
+    day.date = todayKey();
+    day.done = {};
+    save('noor.day', day);
+    return true;
+  }
+  function dayItemDone(k) {
+    if (k === 'wird') return wirdDoneToday() || day.done.wird === 1;
+    return day.done[k] === 1;
+  }
+  function dayCount() {
+    var n = 0;
+    for (var i = 0; i < DAY_ITEMS.length; i++) if (dayItemDone(DAY_ITEMS[i])) n++;
+    return n;
+  }
+  function dayLeftLabels() {
+    var out = [];
+    for (var i = 0; i < DAY_ITEMS.length; i++) if (!dayItemDone(DAY_ITEMS[i])) out.push(t('day_' + DAY_ITEMS[i]));
+    return out;
+  }
+  function dayAllLabels() {
+    var out = [];
+    for (var i = 0; i < DAY_ITEMS.length; i++) out.push(t('day_' + DAY_ITEMS[i]));
+    return out;
+  }
+  var dayPushed = '';
+  function pushDayReminder(force) {
+    if (!NATIVE || !NATIVE.checklistReminder) return;
+    var sig = (day.remindOn ? '1' : '0') + '|' + day.remindAt + '|' + dayCount() + '|' + todayKey();
+    if (!force && sig === dayPushed) return;
+    dayPushed = sig;
+    var hm = (day.remindAt || '21:30').split(':');
+    try {
+      NATIVE.checklistReminder(!!day.remindOn, +hm[0] || 21, +hm[1] || 30,
+        todayKey(), dayLeftLabels().join('|'), dayAllLabels().join('|'));
+    } catch (e) {}
+  }
+  function daySave() { save('noor.day', day); pushDayReminder(); }
+
   /* the clock that turns time spent on a mushaf page into the day's wird */
   var WC = { timer: 0, last: 0, idle: 0, pending: 0 };
   function wirdOnReadingRoute() {
@@ -582,6 +657,7 @@
         method: S.method, hanafi: S.hanafi, hijri: hijriToday(), alpha: S.widgetAlpha,
         clock: S.clock, digits: S.digits, lang: S.lang, widgetDigits: S.widgetDigits,
         adhanOn: !!S.adhanOn, notifOn: !!(S.adhanOn || S.remindMorning || S.remindEvening), adhanKey: S.adhanKey,
+        adhanOff: S.adhanOff.join(','),
         remindMorning: !!S.remindMorning, remindEvening: !!S.remindEvening
       }));
     } catch (e) {}
@@ -2617,10 +2693,13 @@
     }).join('');
 
     var prayerRows = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].map(function (k) {
+      var on = S.adhanOff.indexOf(k) === -1;
       return '<div class="p-row' + (np.key === k ? ' next' : '') + '">' +
         '<span class="p-ico' + (np.key === k ? ' gold' : '') + '">' + (np.key === k ? '<svg><use href="#i-bell"/></svg>' : '') + '</span>' +
         '<span class="p-name">' + t(k) + '</span>' +
-        '<span class="p-time">' + fmtTime(t0[k]) + '</span></div>';
+        '<span class="p-time">' + fmtTime(t0[k]) + '</span>' +
+        '<button class="switch sw-sm' + (on ? ' on' : '') + (S.adhanOn ? '' : ' dim') + '" data-act="adhan-prayer" data-p="' + k + '" aria-checked="' + (on ? 'true' : 'false') + '"><span></span></button>' +
+        '</div>';
     }).join('');
 
     view.innerHTML = '<div class="page">' +
@@ -2628,6 +2707,7 @@
         '<div class="card-head"><h3>' + t('adhanFor') + '</h3>' +
           '<button class="switch' + (S.adhanOn ? ' on' : '') + '" data-act="adhan-toggle"><span></span></button></div>' +
         '<div class="p-list">' + prayerRows + '</div>' +
+        '<p class="note" style="margin-top:6px">' + t('adhanOffNote') + '</p>' +
         '<div class="row-btns">' +
           '<button class="btn gold" data-act="adhan-test"><svg><use href="#i-play"/></svg>' + t('playAdhan') + '</button>' +
           '<button class="btn ghost" data-act="adhan-stop"><svg><use href="#i-stop"/></svg>' + t('stopAdhan') + '</button>' +
@@ -2642,6 +2722,84 @@
       '</section>' +
     '</div>';
     view.scrollTop = 0;
+  }
+
+  function renderDay() {
+    S.surah = null;
+    view.onscroll = null;
+    dayRollover();
+    var done = dayCount(), total = DAY_ITEMS.length;
+    var pct = Math.round(done * 100 / total);
+    var rows = DAY_ITEMS.map(function (k) {
+      var on = dayItemDone(k);
+      return '<button class="day-row' + (on ? ' done' : '') + '" data-act="day-tick" data-d="' + k + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+        '<span class="day-tick"><svg><use href="#i-check"/></svg></span>' +
+        '<span class="day-name">' + t('day_' + k) + '</span>' +
+        (k === 'wird' ? '<span class="day-hint">' + t('dayWirdHint') + '</span>' : '') +
+      '</button>';
+    }).join('');
+
+    view.innerHTML = '<div class="page">' +
+      '<section class="card day-hero">' +
+        '<div class="card-head"><h3>' + t('dayTitle') + '</h3>' +
+          '<span class="day-count">' + num(done) + ' / ' + num(total) + '</span></div>' +
+        '<div class="day-bar"><i style="width:' + pct + '%"></i></div>' +
+        '<p class="note day-sub">' + (done === total ? t('dayDone') : t('dayLeftNote', num(total - done))) + '</p>' +
+        '<p class="day-sub2">' + t('daySub') + '</p>' +
+      '</section>' +
+      '<section class="card day-card"><div class="day-list">' + rows + '</div></section>' +
+      '<section class="card">' +
+        '<div class="card-head"><h3>' + t('dayRemind') + '</h3>' +
+          '<button class="switch' + (day.remindOn ? ' on' : '') + '" data-act="day-remind" aria-checked="' + (day.remindOn ? 'true' : 'false') + '"><span></span></button></div>' +
+        '<div class="wd-time-row' + (day.remindOn ? '' : ' off') + '">' +
+          '<label for="dayTime">' + t('dayRemindAt') + '</label>' +
+          '<input id="dayTime" type="time" value="' + esc(day.remindAt) + '"' + (day.remindOn ? '' : ' disabled') + '>' +
+        '</div>' +
+        '<p class="note">' + t('dayRemindNote') + '</p>' +
+      '</section>' +
+      '<p class="source-note">' + t('dayResetNote') + '</p>' +
+    '</div>';
+    bindDayInputs();
+    view.scrollTop = 0;
+    pushDayReminder();
+    if (day.remindOn && !day.asked && !notifAllowed()) {
+      day.asked = 1;
+      save('noor.day', day);
+      askNotif();
+    }
+  }
+
+  function bindDayInputs() {
+    var ti = $('#dayTime');
+    if (!ti) return;
+    ti.addEventListener('change', function () {
+      var v = ti.value || '';
+      if (!/^[0-2]\d:[0-5]\d$/.test(v)) return;
+      day.remindAt = v;
+      daySave();
+      pushDayReminder(true);
+    });
+  }
+
+  /* ticking a row updates the page in place: no re-render, no scroll jump */
+  function updateDayView() {
+    var list = view.querySelector('.day-list');
+    if (!list) return;
+    for (var i = 0; i < DAY_ITEMS.length; i++) {
+      var k = DAY_ITEMS[i];
+      var row = list.querySelector('[data-d="' + k + '"]');
+      if (!row) continue;
+      var on = dayItemDone(k);
+      row.classList.toggle('done', on);
+      row.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    var done = dayCount(), total = DAY_ITEMS.length;
+    var c = view.querySelector('.day-count');
+    if (c) c.textContent = num(done) + ' / ' + num(total);
+    var bar = view.querySelector('.day-bar i');
+    if (bar) bar.style.width = Math.round(done * 100 / total) + '%';
+    var sub = view.querySelector('.day-sub');
+    if (sub) sub.textContent = done === total ? t('dayDone') : t('dayLeftNote', num(total - done));
   }
 
   /* ------------------------------------------------ drag to reorder (3.12.13) */
@@ -3522,6 +3680,10 @@
   var SCHED_KEYS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
   function checkSchedule() {
     try {
+      if (dayRollover()) {
+        if (S.tab === 'day') renderDay();
+        pushDayReminder(true);
+      }
       var now = Date.now();
       var t0 = todayTimes();
       var played = playedToday();
@@ -3531,6 +3693,7 @@
           var k = SCHED_KEYS[i], at = t0[k];
           if (!at) continue;
           var diff = now - at.getTime();
+          if (S.adhanOff.indexOf(k) !== -1) continue;
           if (diff >= 0 && diff < 45000 && played.keys.indexOf(k) === -1) {
             markPlayed(k);
             playAdhan();
@@ -3851,7 +4014,7 @@
     var h = location.hash || '#/home';
     var parts = h.replace(/^#\/?/, '').split('/');
     var tab = parts[0] || 'home';
-    if (['home', 'quran', 'adhan', 'azkar', 'sebha'].indexOf(tab) === -1) tab = 'home';
+    if (['home', 'quran', 'adhan', 'azkar', 'sebha', 'day'].indexOf(tab) === -1) tab = 'home';
     S.tab = tab;
     renderTabs();
     if (tab === 'home') { renderHome(); return; }
@@ -3871,6 +4034,7 @@
       return;
     }
     if (tab === 'adhan') { renderAdhan(); return; }
+    if (tab === 'day') { renderDay(); return; }
     if (tab === 'azkar') { S.azkarCat = parts[1] || ''; renderAzkar(); return; }
     renderSebha();
   }
@@ -3936,8 +4100,24 @@
         S.adhanOn = !S.adhanOn; settings.adhanOn = S.adhanOn; save('noor.settings', settings);
         el.classList.toggle('on', S.adhanOn);
         el.setAttribute('aria-checked', String(S.adhanOn));
+        var sws = view.querySelectorAll('.p-row .switch');
+        for (var si = 0; si < sws.length; si++) sws[si].classList.toggle('dim', !S.adhanOn);
         if (!S.adhanOn) stopAdhan();
         else askNotif();
+        applyNotif();
+        pushWidgetConfig();
+        return;
+      }
+      if (act === 'adhan-prayer') {
+        var pk = el.getAttribute('data-p');
+        var pi = S.adhanOff.indexOf(pk);
+        if (pi === -1) S.adhanOff.push(pk); else S.adhanOff.splice(pi, 1);
+        settings.adhanOff = S.adhanOff.slice();
+        save('noor.settings', settings);
+        var nowOn = S.adhanOff.indexOf(pk) === -1;
+        el.classList.toggle('on', nowOn);
+        el.setAttribute('aria-checked', String(nowOn));
+        if (nowOn) askNotif();
         applyNotif();
         pushWidgetConfig();
         return;
@@ -4009,6 +4189,42 @@
         }
         wirdSave();
         refreshWirdPage();
+        return;
+      }
+      if (act === 'day-tick') {
+        var dk = el.getAttribute('data-d');
+        if (dk === 'wird') {
+          /* the wird item is the wird itself: ticking it is the wird page's
+             own "mark it done", and unticking it undoes a hand mark only */
+          if (!wirdDoneToday()) {
+            /* the rollover inside wirdSave would wipe a mark set before it */
+            wirdRollover();
+            if (wirdByPages()) wird.doneByHand = todayKey();
+            else wird.bonus = Math.max(0, wirdTargetSec() - (+wird.todaySec || 0));
+            wirdSave();
+          } else if (wird.doneByHand === todayKey() || (+wird.bonus || 0) > 0) {
+            /* undoing the hand mark; a wird actually read in the mushaf stays read */
+            wird.doneByHand = '';
+            wird.bonus = 0;
+            wirdSave();
+          }
+        } else {
+          if (day.done[dk] === 1) delete day.done[dk]; else day.done[dk] = 1;
+          daySave();
+        }
+        updateDayView();
+        return;
+      }
+      if (act === 'day-remind') {
+        day.remindOn = !day.remindOn;
+        el.classList.toggle('on', day.remindOn);
+        el.setAttribute('aria-checked', String(day.remindOn));
+        var drow = view.querySelector('.wd-time-row');
+        var dti = $('#dayTime');
+        if (drow) drow.classList.toggle('off', !day.remindOn);
+        if (dti) dti.disabled = !day.remindOn;
+        if (day.remindOn && NATIVE && NATIVE.requestNotifications) { try { NATIVE.requestNotifications(); } catch (e) {} }
+        daySave();
         return;
       }
       if (act === 'wird-start') { startWirdSession(); return; }
@@ -4582,6 +4798,9 @@
         if (S.adhanOn) { S.adhanOn = false; settings.adhanOn = false; }
         if (azkarNotifOn()) setAzkarNotif(false);
         save('noor.settings', settings);
+        try {
+          if (day.remindOn) { day.remindOn = false; save('noor.day', day); pushDayReminder(true); }
+        } catch (e) {}
         applyNotif();
         try { if (NATIVE && NATIVE.toast) NATIVE.toast(t('notifDenied')); } catch (e) {}
         route();
