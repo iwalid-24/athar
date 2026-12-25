@@ -921,9 +921,10 @@ public class MainActivity extends Activity {
            the receiver that arms the end-of-day reminder. */
         @JavascriptInterface
         public void checklistReminder(final boolean on, final int hour, final int minute,
-                                      final String date, final String remaining, final String all) {
+                                      final String date, final String remaining, final String all,
+                                      final String count) {
             try {
-                ChecklistAlarms.configure(MainActivity.this, on, hour, minute, date, remaining, all);
+                ChecklistAlarms.configure(MainActivity.this, on, hour, minute, date, remaining, all, count);
             } catch (Throwable ignored) {
             }
         }

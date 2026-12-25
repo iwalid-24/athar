@@ -68,7 +68,7 @@ public class ChecklistAlarms extends BroadcastReceiver {
      * @param all        all ten labels, joined by "|", used when the stored day is not today
      */
     public static void configure(Context c, boolean on, int hour, int minute,
-                                 String date, String remaining, String all) {
+                                 String date, String remaining, String all, String count) {
         try {
             SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
             sp.edit()
@@ -78,6 +78,7 @@ public class ChecklistAlarms extends BroadcastReceiver {
                     .putString("date", date == null ? "" : date)
                     .putString("remaining", remaining == null ? "" : remaining)
                     .putString("all", all == null ? "" : all)
+                    .putString("count", count == null ? "" : count)
                     .apply();
             reschedule(c);
         } catch (Throwable ignored) {
@@ -150,9 +151,9 @@ public class ChecklistAlarms extends BroadcastReceiver {
                 body.append(left[i].trim());
             }
             if (body.length() == 0) return;
-            int done = 10 - left.length;
-            if (done < 0) done = 0;
-            String title = "باقي من يومك " + done + "/10";
+            /* the count arrives already written in the app's own numerals */
+            String count = sp.getString("count", "");
+            String title = count.length() == 0 ? "باقي من يومك" : "باقي من يومك · " + count;
             notify(context, title, "لسه فاضل: " + body);
         } catch (Throwable ignored) {
         }

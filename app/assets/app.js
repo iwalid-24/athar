@@ -129,12 +129,16 @@
       adhanPage: 'الأذان', adhanFor: 'الأذان', adhanSounds: 'أصوات الأذان',
       adhanPageNote: 'الأذان يشتغل حتى والتطبيق مقفول أو الشاشة مقفولة، مرة واحدة لكل صلاة. لو التنبيه مش بيوصل، اقفل المفتاح وشغّله تاني عشان إذن الإشعارات يظهر.',
       adhanPerPrayer: 'الأذان لكل صلاة',
+      adhanPicker: 'الأذان والمؤذن', adhanPickerNote: 'اختر المؤذن',
       adhanOffNote: 'اقفل أذان صلاة معيّنة وهي هتفضل من غير أذان، لكن تنبيهها هيوصل زي أي صلاة.',
       tabDay: 'يومي', dayTitle: 'قائمة يومك', daySub: 'عشرة بنود، بتترجع من الأول كل يوم',
-      dayDone: 'تمّيت العشرة النهارده', dayLeftNote: 'فاضل {0} من ١٠',
+      dayDone: 'تمّيت العشرة النهارده', dayLeftNote: 'فاضل {0} من {1}',
       day_fajr: 'الفجر', day_dhuhr: 'الظهر', day_asr: 'العصر', day_maghrib: 'المغرب', day_isha: 'العشاء',
       day_witr: 'الشفع والوتر', day_morning: 'أذكار الصباح', day_evening: 'أذكار المساء',
       day_dua: 'الدعاء', day_wird: 'الورد', dayWirdHint: 'من الورد اللي في التطبيق',
+      dayOfTotal: 'من {0}',
+      dayOfWord: 'من',
+      dayG1: 'الفروض', dayG2: 'السنن', dayG3: 'الأدعية والأذكار', dayG4: 'القرآن الكريم',
       dayRemind: 'تنبيه آخر اليوم', dayRemindAt: 'ميعاد التنبيه',
       dayRemindNote: 'إشعار واحد آخر اليوم باللي لسه فاضل. لو خلّصت العشرة، مفيش إشعار.',
       dayResetNote: 'القائمة بترجع من الأول كل يوم بعد نص الليل، والورد بيتحسب من صفحة الورد نفسها.',
@@ -266,12 +270,16 @@
       adhanPage: 'Adhan', adhanFor: 'Adhan', adhanSounds: 'Adhan sounds',
       adhanPageNote: 'The adhan plays even with the app or the screen closed, once per prayer. If no notification arrives, switch this off and on again so the notification permission can be asked for.',
       adhanPerPrayer: 'Adhan for each prayer',
+      adhanPicker: 'Adhan and muezzin', adhanPickerNote: 'Pick the muezzin',
       adhanOffNote: 'Switch a prayer off and it stays without an adhan, but its notification still arrives like any other.',
       tabDay: 'My day', dayTitle: 'Your day', daySub: 'Ten things, reset every day',
-      dayDone: 'All ten done today', dayLeftNote: '{0} of 10 left',
+      dayDone: 'All ten done today', dayLeftNote: '{0} of {1} left',
       day_fajr: 'Fajr', day_dhuhr: 'Dhuhr', day_asr: 'Asr', day_maghrib: 'Maghrib', day_isha: 'Isha',
       day_witr: "Shaf' and Witr", day_morning: 'Morning azkar', day_evening: 'Evening azkar',
       day_dua: 'Dua', day_wird: 'Wird', dayWirdHint: 'from the wird in the app',
+      dayOfTotal: 'of {0}',
+      dayOfWord: 'of',
+      dayG1: 'The five prayers', dayG2: 'Sunnah', dayG3: 'Dua and azkar', dayG4: 'The Quran',
       dayRemind: 'End-of-day reminder', dayRemindAt: 'Reminder time',
       dayRemindNote: 'One notification at the end of the day with whatever is still open. If all ten are done, nothing arrives.',
       dayResetNote: 'The list resets every day after midnight; the wird counts from the wird page itself.',
@@ -454,6 +462,13 @@
      but the wird itself, so it fills in when he reads and clears when the day
      rolls over. */
   var DAY_ITEMS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha', 'witr', 'morning', 'evening', 'dua', 'wird'];
+  /* v3.12.47: the ten under the four headings he named, keeping his order */
+  var DAY_GROUPS = [
+    { key: 'dayG1', items: ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] },
+    { key: 'dayG2', items: ['witr'] },
+    { key: 'dayG3', items: ['morning', 'evening', 'dua'] },
+    { key: 'dayG4', items: ['wird'] }
+  ];
   var day = load('noor.day', null);
   if (!day || typeof day !== 'object') day = {};
   if (!day.done || typeof day.done !== 'object') day.done = {};
@@ -495,7 +510,8 @@
     var hm = (day.remindAt || '21:30').split(':');
     try {
       NATIVE.checklistReminder(!!day.remindOn, +hm[0] || 21, +hm[1] || 30,
-        todayKey(), dayLeftLabels().join('|'), dayAllLabels().join('|'));
+        todayKey(), dayLeftLabels().join('|'), dayAllLabels().join('|'),
+        num(dayCount()) + ' ' + t('dayOfWord') + ' ' + num(DAY_ITEMS.length));
     } catch (e) {}
   }
   function daySave() { save('noor.day', day); pushDayReminder(); }
@@ -2682,15 +2698,7 @@
     view.onscroll = null;
     var t0 = todayTimes();
     var np = nextPrayer();
-    var cards = ADHAN_SOUNDS.map(function (a) {
-      var on = S.adhanKey === a.k;
-      return '<button class="sound-card' + (on ? ' active' : '') + '" data-adhan-key="' + a.k + '">' +
-        '<span class="sc-ico"><svg><use href="#i-' + (a.k === 'qatami' ? 'mic' : 'mosque') + '"/></svg></span>' +
-        '<span class="sc-main"><span class="sc-name">' + esc(S.lang === 'ar' ? a.ar : a.en) + '</span>' +
-        '<span class="sc-sub">' + esc(S.lang === 'ar' ? a.sub_ar : a.sub_en) + '</span></span>' +
-        (on ? '<span class="sc-check"><svg><use href="#i-check"/></svg></span>' : '') +
-      '</button>';
-    }).join('');
+    var cur = adhanSound();
 
     var prayerRows = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].map(function (k) {
       var on = S.adhanOff.indexOf(k) === -1;
@@ -2714,8 +2722,11 @@
         '</div>' +
         '<p class="note">' + t('adhanPageNote') + '</p>' +
       '</section>' +
-      '<div class="section-title">' + t('adhanSounds') + '</div>' +
-      '<div class="sound-list">' + cards + '</div>' +
+      '<button class="rec-fab adhan-fab" data-act="adhan-picker">' +
+        '<span class="rf-ico"><svg><use href="#i-mic"/></svg></span>' +
+        '<span class="rf-txt"><span class="rf-k">' + t('adhanPicker') + '</span>' +
+          '<span class="rf-n" id="adhanPickName">' + esc(S.lang === 'ar' ? cur.ar : cur.en) + '</span></span>' +
+        '<span class="rf-go"><svg><use href="#i-chevron"/></svg></span></button>' +
       '<section class="card slim">' +
         '<div class="card-head"><h3>' + t('widget') + '</h3></div>' +
         '<p class="note" style="margin-top:0">' + t('widgetNote') + '</p>' +
@@ -2724,30 +2735,78 @@
     view.scrollTop = 0;
   }
 
+  /* v3.12.47 — the muezzin moved out of the page and into a sheet, the same
+     shape as the reciter picker: one button that says who is chosen now. */
+  function adhanSound() {
+    for (var i = 0; i < ADHAN_SOUNDS.length; i++) if (ADHAN_SOUNDS[i].k === S.adhanKey) return ADHAN_SOUNDS[i];
+    return ADHAN_SOUNDS[0];
+  }
+
+  function openAdhanPicker() {
+    var rows = ADHAN_SOUNDS.map(function (a) {
+      var on = S.adhanKey === a.k;
+      return '<button class="rec-pick' + (on ? ' active' : '') + '" data-adhan-pick="' + a.k + '">' +
+        '<span class="rp-ico"><svg><use href="#i-' + (a.k === 'qatami' ? 'mic' : 'mosque') + '"/></svg></span>' +
+        '<span class="rp-main"><span class="rp-name">' + esc(S.lang === 'ar' ? a.ar : a.en) + '</span>' +
+          '<span class="rp-sub">' + esc(S.lang === 'ar' ? a.sub_ar : a.sub_en) + '</span></span>' +
+        (on ? '<span class="rp-tick"><svg><use href="#i-check"/></svg></span>' : '') +
+      '</button>';
+    }).join('');
+    openSheet(sheetHead(t('adhanPicker'), t('adhanPickerNote')) + '<div class="rec-pick-list">' + rows + '</div>');
+  }
+
+  function dayRingSVG(done, total) {
+    var C = 2 * Math.PI * 44;
+    var off = C * (1 - (total ? done / total : 0));
+    return '<svg class="day-ring-svg" viewBox="0 0 100 100" aria-hidden="true">' +
+        '<defs><linearGradient id="dayGold" x1="0" y1="0" x2="1" y2="1">' +
+          '<stop offset="0%" stop-color="#F3DCA0"/><stop offset="60%" stop-color="#D9B24C"/><stop offset="100%" stop-color="#C1912A"/>' +
+        '</linearGradient></defs>' +
+        '<circle class="ring-track" cx="50" cy="50" r="44" stroke-width="6"/>' +
+        '<circle class="day-prog" cx="50" cy="50" r="44" stroke-width="6" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"/>' +
+      '</svg>' +
+      '<span class="day-ring-c"><b class="day-big">' + num(done) + '</b><span class="day-of">' + t('dayOfTotal', num(total)) + '</span></span>';
+  }
+
   function renderDay() {
     S.surah = null;
     view.onscroll = null;
     dayRollover();
     var done = dayCount(), total = DAY_ITEMS.length;
-    var pct = Math.round(done * 100 / total);
-    var rows = DAY_ITEMS.map(function (k) {
-      var on = dayItemDone(k);
-      return '<button class="day-row' + (on ? ' done' : '') + '" data-act="day-tick" data-d="' + k + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
-        '<span class="day-tick"><svg><use href="#i-check"/></svg></span>' +
-        '<span class="day-name">' + t('day_' + k) + '</span>' +
-        (k === 'wird' ? '<span class="day-hint">' + t('dayWirdHint') + '</span>' : '') +
-      '</button>';
+
+    var groups = DAY_GROUPS.map(function (g, gi) {
+      var gDone = 0;
+      var rows = g.items.map(function (k) {
+        var on = dayItemDone(k);
+        if (on) gDone++;
+        return '<button class="day-row' + (on ? ' done' : '') + '" data-act="day-tick" data-d="' + k + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+          '<span class="day-tick"><svg><use href="#i-check"/></svg></span>' +
+          '<span class="day-name">' + t('day_' + k) + '</span>' +
+          (k === 'wird' ? '<span class="day-hint">' + t('dayWirdHint') + '</span>' : '') +
+        '</button>';
+      }).join('');
+      return '<section class="card day-card">' +
+        '<div class="day-group">' +
+          '<span class="day-group-k">' + t(g.key) + '</span>' +
+          '<span class="day-group-n" data-g="' + gi + '">' + num(gDone) + ' ' + t('dayOfWord') + ' ' + num(g.items.length) + '</span>' +
+        '</div>' +
+        '<div class="day-list">' + rows + '</div>' +
+      '</section>';
     }).join('');
 
     view.innerHTML = '<div class="page">' +
       '<section class="card day-hero">' +
-        '<div class="card-head"><h3>' + t('dayTitle') + '</h3>' +
-          '<span class="day-count">' + num(done) + ' / ' + num(total) + '</span></div>' +
-        '<div class="day-bar"><i style="width:' + pct + '%"></i></div>' +
-        '<p class="note day-sub">' + (done === total ? t('dayDone') : t('dayLeftNote', num(total - done))) + '</p>' +
-        '<p class="day-sub2">' + t('daySub') + '</p>' +
+        '<div class="day-top">' +
+          '<div class="day-ring" id="dayRing">' + dayRingSVG(done, total) + '</div>' +
+          '<div class="day-hero-txt">' +
+            '<h3 class="day-hero-title">' + t('dayTitle') + '</h3>' +
+            '<p class="day-line">' + (done === total ? t('dayDone') : t('dayLeftNote', num(total - done), num(total))) + '</p>' +
+            '<p class="day-sub2">' + t('daySub') + '</p>' +
+          '</div>' +
+        '</div>' +
+        '<div class="day-bar"><i style="width:' + Math.round(done * 100 / total) + '%"></i></div>' +
       '</section>' +
-      '<section class="card day-card"><div class="day-list">' + rows + '</div></section>' +
+      groups +
       '<section class="card">' +
         '<div class="card-head"><h3>' + t('dayRemind') + '</h3>' +
           '<button class="switch' + (day.remindOn ? ' on' : '') + '" data-act="day-remind" aria-checked="' + (day.remindOn ? 'true' : 'false') + '"><span></span></button></div>' +
@@ -2783,23 +2842,29 @@
 
   /* ticking a row updates the page in place: no re-render, no scroll jump */
   function updateDayView() {
-    var list = view.querySelector('.day-list');
-    if (!list) return;
+    /* every group has its own list, so look across the whole page */
+    if (!view.querySelector('.day-row')) return;
     for (var i = 0; i < DAY_ITEMS.length; i++) {
       var k = DAY_ITEMS[i];
-      var row = list.querySelector('[data-d="' + k + '"]');
+      var row = view.querySelector('.day-row[data-d="' + k + '"]');
       if (!row) continue;
       var on = dayItemDone(k);
       row.classList.toggle('done', on);
       row.setAttribute('aria-pressed', on ? 'true' : 'false');
     }
     var done = dayCount(), total = DAY_ITEMS.length;
-    var c = view.querySelector('.day-count');
-    if (c) c.textContent = num(done) + ' / ' + num(total);
+    var ring = $('#dayRing');
+    if (ring) ring.innerHTML = dayRingSVG(done, total);
+    var line = view.querySelector('.day-line');
+    if (line) line.textContent = done === total ? t('dayDone') : t('dayLeftNote', num(total - done), num(total));
     var bar = view.querySelector('.day-bar i');
     if (bar) bar.style.width = Math.round(done * 100 / total) + '%';
-    var sub = view.querySelector('.day-sub');
-    if (sub) sub.textContent = done === total ? t('dayDone') : t('dayLeftNote', num(total - done));
+    for (var gi = 0; gi < DAY_GROUPS.length; gi++) {
+      var g = DAY_GROUPS[gi], gn = 0;
+      for (var j = 0; j < g.items.length; j++) if (dayItemDone(g.items[j])) gn++;
+      var el = view.querySelector('.day-group-n[data-g="' + gi + '"]');
+      if (el) el.textContent = num(gn) + ' ' + t('dayOfWord') + ' ' + num(g.items.length);
+    }
   }
 
   /* ------------------------------------------------ drag to reorder (3.12.13) */
@@ -4073,7 +4138,7 @@
     var el = e.target.closest ? e.target.closest(
       '[data-surah],[data-tab],[data-az],[data-zap],[data-zmore],[data-ph],[data-tg],[data-act],' +
       '[data-azcat],[data-azback],' +
-      '[data-city],[data-method],[data-asr],[data-plan],[data-reciter],[data-recdl],[data-dlall],[data-dlstop],[data-dlresume],[data-dlclear],[data-dldel],[data-dlsurah],[data-play],[data-adhan-key],' +
+      '[data-adhan-pick],[data-city],[data-method],[data-asr],[data-plan],[data-reciter],[data-recdl],[data-dlall],[data-dlstop],[data-dlresume],[data-dlclear],[data-dldel],[data-dlsurah],[data-play],[data-adhan-key],' +
       '[data-lang],[data-set],[data-a],[data-open-ayah],[data-del-dhikr],[data-close],[data-tfclose],[data-qt],[data-juzpage],[data-dlg-close],' +
       '[data-az-up],[data-az-down],[data-z-up],[data-z-down],#resetBtn,#resetTodayBtn,#resetTotalBtn,#tapArea'
     ) : null;
@@ -4122,6 +4187,7 @@
         pushWidgetConfig();
         return;
       }
+      if (act === 'adhan-picker') { openAdhanPicker(); return; }
       if (act === 'adhan-test') { playAdhan(); return; }
       if (act === 'adhan-stop') { stopAdhan(); return; }
       if (act === 'mark-read') { addRead(+el.getAttribute('data-n')); return; }
@@ -4311,6 +4377,17 @@
       }
       if (act === 'share-ayah') { shareAyah(+el.getAttribute('data-s'), +el.getAttribute('data-i')); return; }
       if (act === 'copy-ayah') { copyAyah(+el.getAttribute('data-s'), +el.getAttribute('data-i')); return; }
+      return;
+    }
+
+    if (el.hasAttribute('data-adhan-pick')) {
+      S.adhanKey = el.getAttribute('data-adhan-pick');
+      settings.adhanKey = S.adhanKey; save('noor.settings', settings);
+      var cur = adhanSound();
+      var nm = document.getElementById('adhanPickName');
+      if (nm) nm.textContent = S.lang === 'ar' ? cur.ar : cur.en;
+      pushWidgetConfig();
+      closeSheet();
       return;
     }
 

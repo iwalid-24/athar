@@ -12,8 +12,8 @@ if [ -z "$AJAR" ]; then echo "error: no android.jar under $SDK (install platform
 
 APP=app
 OUT=build
-VERSION_CODE="${VERSION_CODE:-67}"
-VERSION_NAME="${VERSION_NAME:-3.12.46}"
+VERSION_CODE="${VERSION_CODE:-68}"
+VERSION_NAME="${VERSION_NAME:-3.12.47}"
 
 echo "sdk:         $SDK"
 echo "build-tools: $BT"
